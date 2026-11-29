@@ -57,7 +57,7 @@ class AdminDashboardController extends Controller
 
         $jenisTpAtp = [
             'ATP',
-            'AP',
+            'CP',
             'TP',
             'TP/ATP',
             'ALUR PEMBELAJARAN',

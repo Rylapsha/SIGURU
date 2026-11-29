@@ -340,7 +340,7 @@ class GuruActivationTest extends TestCase
         $document = Dokumen::create([
             'guru_id' => $guru->id,
             'jenis_dokumen' => 'Modul Ajar',
-            'kelas' => 'VII',
+            'kelas' => '7',
             'mata_pelajaran' => 'Matematika',
             'semester' => 1,
             'tahun_ajaran' => '2026/2027',

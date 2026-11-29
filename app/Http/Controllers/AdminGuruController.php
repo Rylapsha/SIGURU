@@ -57,9 +57,9 @@ class AdminGuruController extends Controller
                 'Modul Ajar',
             ],
 
-            'ATP & AP' => [
+            'ATP & CP' => [
                 'ATP',
-                'AP',
+                'CP',
                 'Alur Pembelajaran',
                 'Tujuan Pembelajaran',
             ],

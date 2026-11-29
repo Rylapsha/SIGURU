@@ -96,7 +96,7 @@ class DashboardKelengkapanDokumenTest extends TestCase
 
         foreach ([
             'Modul Ajar',
-            'AP',
+            'CP',
             'PROTA',
             'PROSEM',
             'Kisi-Kisi',
@@ -184,7 +184,7 @@ class DashboardKelengkapanDokumenTest extends TestCase
 
         $data = [
             'file' => UploadedFile::fake()->create('modul.pdf', 10, 'application/pdf'),
-            'kelas' => '10',
+            'kelas' => '7',
             'mata_pelajaran' => 'Matematika',
             'semester' => '1',
         ];
@@ -281,6 +281,7 @@ class DashboardKelengkapanDokumenTest extends TestCase
             'golongan' => 'III/a',
             'mata_pelajaran' => 'Matematika',
             'password' => bcrypt('password'),
+            'is_active' => true,
         ]);
     }
 

@@ -42,7 +42,6 @@
     !$isCombinedProgram || old('jenis_program') === 'PROSEM'
     );
 
-    $kelasList = ['10', '11', '12'];
     @endphp
 
     {{-- FORM UPLOAD DOKUMEN --}}

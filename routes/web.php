@@ -81,7 +81,7 @@ Route::middleware('teacher')->group(function () {
     Route::get('/dokumen/kategori/{jenis}', [DokumenController::class, 'kategori'])
         ->where(
             'jenis',
-            'modul-ajar|atp-ap|prota-prosem|prota|prosem|kisi-kisi|naskah-soal|analisis-butir-soal'
+            'modul-ajar|atp-cp|cp|atp-ap|prota-prosem|prota|prosem|kisi-kisi|naskah-soal|analisis-butir-soal'
         )
         ->name('dokumen.kategori');
 
@@ -93,13 +93,20 @@ Route::middleware('teacher')->group(function () {
 
     Route::get('/dokumen/atp', function () {
         return redirect()->route('dokumen.kategori', [
-            'jenis' => 'atp-ap',
+            'jenis' => 'atp-cp',
         ]);
     });
 
+    Route::get('/dokumen/cp', function () {
+        return redirect()->route('dokumen.kategori', [
+            'jenis' => 'atp-cp',
+        ]);
+    });
+
+    // Legacy document URL redirects to the renamed category.
     Route::get('/dokumen/ap', function () {
         return redirect()->route('dokumen.kategori', [
-            'jenis' => 'atp-ap',
+            'jenis' => 'atp-cp',
         ]);
     });
 

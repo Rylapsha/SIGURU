@@ -19,7 +19,7 @@ class AdminDashboardDonutChartTest extends TestCase
         foreach ([
             'Modul Ajar',
             'ATP',
-            'AP',
+            'CP',
             'PROTA',
             'PROSEM',
             'Kisi-Kisi',
@@ -29,7 +29,7 @@ class AdminDashboardDonutChartTest extends TestCase
             Dokumen::create([
                 'guru_id' => $guruLengkap->id,
                 'jenis_dokumen' => $jenis,
-                'kelas' => in_array($jenis, ['PROTA', 'PROSEM'], true) ? null : '10',
+                'kelas' => in_array($jenis, ['PROTA', 'PROSEM'], true) ? null : '7',
                 'mata_pelajaran' => 'Matematika',
                 'semester' => '1',
                 'tahun_ajaran' => '2026/2027',

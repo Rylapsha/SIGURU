@@ -25,7 +25,7 @@ class DokumenController extends Controller
         return [
             'Modul Ajar',
             'ATP',
-            'AP',
+            'CP',
             'PROTA',
             'PROSEM',
             'Kisi-Kisi',
@@ -36,15 +36,15 @@ class DokumenController extends Controller
 
     private function daftarKelas(): array
     {
-        return ['10', '11', '12'];
+        return ['7', '8', '9'];
     }
 
     private function slugJenisDokumen(string $jenis): string
     {
         $map = [
             'Modul Ajar' => 'modul-ajar',
-            'ATP' => 'atp-ap',
-            'AP' => 'atp-ap',
+            'ATP' => 'atp-cp',
+            'CP' => 'atp-cp',
             'PROTA' => 'prota-prosem',
             'PROSEM' => 'prota-prosem',
             'Kisi-Kisi' => 'kisi-kisi',
@@ -59,9 +59,11 @@ class DokumenController extends Controller
     {
         $map = [
             'modul-ajar' => 'Modul Ajar',
-            'atp-ap' => 'ATP',
+            'atp-cp' => 'ATP',
+            'atp-ap' => 'ATP', // Legacy slug.
             'atp' => 'ATP',
-            'ap' => 'AP',
+            'cp' => 'CP',
+            'ap' => 'CP', // Legacy slug.
             'prota-prosem' => 'PROTA',
             'prota' => 'PROTA',
             'prosem' => 'PROSEM',
@@ -293,11 +295,17 @@ class DokumenController extends Controller
      */
     public function kategori(string $jenis)
     {
+        $jenis = match ($jenis) {
+            'atp-ap' => 'atp-cp',
+            'ap' => 'cp',
+            default => $jenis,
+        };
+
         $map = [
             'modul-ajar' => ['Modul Ajar'],
-            'atp-ap' => ['ATP', 'AP', 'Alur Pembelajaran', 'Tujuan Pembelajaran'],
+            'atp-cp' => ['ATP', 'CP', 'Alur Pembelajaran', 'Tujuan Pembelajaran'],
             'atp' => ['ATP'],
-            'ap' => ['AP'],
+            'cp' => ['CP'],
             'prota-prosem' => ['PROTA', 'PROSEM'],
             'prota' => ['PROTA'],
             'prosem' => ['PROSEM'],
@@ -314,9 +322,9 @@ class DokumenController extends Controller
 
         $label = match ($jenis) {
             'modul-ajar' => 'Modul Ajar',
-            'atp-ap' => 'ATP & AP',
+            'atp-cp' => 'ATP & CP',
             'atp' => 'ATP',
-            'ap' => 'AP',
+            'cp' => 'CP',
             'prota-prosem' => 'PROTA & PROSEM',
             'prota' => 'PROTA',
             'prosem' => 'PROSEM',
@@ -386,6 +394,7 @@ class DokumenController extends Controller
         }
 
         $tahunAjaranAktif = $this->tahunAjaranAktif();
+        $kelasList = $this->daftarKelas();
         $mataPelajaranList = MataPelajaran::query()
             ->orderBy('nama')
             ->pluck('nama')
@@ -417,6 +426,7 @@ class DokumenController extends Controller
             'label',
             'jenis',
             'komentarPerDokumen',
+            'kelasList',
             'mataPelajaranList',
             'tahunAjaranOptions',
             'tahunAjaranAktif'

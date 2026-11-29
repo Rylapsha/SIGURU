@@ -37,7 +37,7 @@ class DashboardController extends Controller
             'TP/ATP' => $jenisDokumen->contains(
                 fn(string $jenis) => in_array($jenis, [
                     'ATP',
-                    'AP',
+                    'CP',
                     'TP',
                     'TP/ATP',
                     'ALUR PEMBELAJARAN',

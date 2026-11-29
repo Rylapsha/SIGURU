@@ -41,9 +41,9 @@
                 </a>
             </div>
 
-            {{-- ATP & AP --}}
-            <div class="col-md-6 col-xl-4" data-searchable="{{ strtolower('ATP & AP') }}">
-                <a href="{{ route('dokumen.kategori', 'atp-ap') }}"
+            {{-- ATP & CP --}}
+            <div class="col-md-6 col-xl-4" data-searchable="{{ strtolower('ATP & CP') }}">
+                <a href="{{ route('dokumen.kategori', 'atp-cp') }}"
                     class="card card-flush h-100 text-decoration-none">
                     <div class="card-body p-6">
                         <div class="d-flex align-items-center gap-4 mb-4">
@@ -53,14 +53,14 @@
                                 </div>
                             </div>
 
-                            <h4 class="fw-bold text-gray-800 mb-0">ATP & AP</h4>
+                            <h4 class="fw-bold text-gray-800 mb-0">ATP & CP</h4>
                         </div>
                         <p class="text-muted mb-4">
-                            Akses dan kelola dokumen ATP dan AP.
+                            Akses dan kelola dokumen ATP dan CP.
                         </p>
 
                         <span class="text-primary fw-semibold">
-                            Buka ATP & AP <i class="bi bi-arrow-right ms-1"></i>
+                            Buka ATP & CP <i class="bi bi-arrow-right ms-1"></i>
                         </span>
                     </div>
                 </a>

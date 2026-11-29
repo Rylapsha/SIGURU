@@ -69,7 +69,7 @@ $jumlahSupervisiMendatang = isset($agendaMendatang)
             </div>
 
             <div data-search-target="dokumen"
-                data-search-keywords="dokumen, file, modul, atp, ap, prota, prosem, bank soal, materi, arsip">
+                data-search-keywords="dokumen, file, modul, atp, cp, prota, prosem, bank soal, materi, arsip">
                 {{ route('dokumen.index') }}
             </div>
 
@@ -209,155 +209,6 @@ $jumlahSupervisiMendatang = isset($agendaMendatang)
                     </div>
                 </div>
 
-                {{-- Ringkasan Supervisi --}}
-                <!-- <div class="card dashboard-panel" id="supervisi-status">
-
-                    <div class="card-header border-0 pt-6">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="dashboard-section-icon">
-                                <i class="bi bi-person-workspace"></i>
-                            </div>
-
-                            <div>
-                                <h3 class="dashboard-heading fw-bold mb-1">
-                                    Ringkasan Supervisi
-                                </h3>
-
-                                <span class="dashboard-muted fs-7">
-                                    Pantau jadwal supervisi
-                                </span>
-                            </div>
-                        </div>
-
-                        <div class="card-toolbar">
-                            <a href="{{ route('guru.supervisi') }}"
-                                class="btn btn-sm btn-light-primary dashboard-action-btn">
-                                Lihat Agenda
-                                <i class="bi bi-chevron-right"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                    <div class="card-body pt-4">
-                        <div class="row g-4">
-
-                            {{-- Semester Ganjil --}}
-                            <div class="col-12 col-md-6">
-                                <div class="dashboard-semester-card h-100">
-
-                                    <div class="dashboard-semester-icon">
-                                        <i class="bi bi-calendar-event"></i>
-                                    </div>
-
-                                    <div class="flex-grow-1 min-w-0">
-                                        <h4 class="dashboard-heading fw-bold fs-6 mb-3">
-                                            Semester Ganjil
-                                        </h4>
-
-                                        @if(isset($jadwalGanjil) && $jadwalGanjil)
-
-                                        @php
-                                        $statusGanjil = strtolower(
-                                        $jadwalGanjil->status ?? 'terjadwal'
-                                        );
-                                        @endphp
-
-                                        @if($statusGanjil === 'selesai')
-                                        <span class="badge badge-light-success mb-3">
-                                            <i class="bi bi-check-circle me-1"></i>
-                                            Selesai
-                                        </span>
-                                        @elseif(in_array($statusGanjil, ['terjadwal', 'dijadwalkan']))
-                                        <span class="badge badge-light-primary mb-3">
-                                            <i class="bi bi-calendar-check me-1"></i>
-                                            Terjadwal
-                                        </span>
-                                        @else
-                                        <span class="badge badge-light-warning mb-3">
-                                            {{ $statusLabels[$statusGanjil] ?? ucfirst(str_replace('_', ' ', $statusGanjil)) }}
-                                        </span>
-                                        @endif
-
-                                        <div class="dashboard-muted fs-7">
-                                            <i class="bi bi-calendar3 me-1"></i>
-                                            {{ $jadwalGanjil->tanggal
-                                                    ? \Carbon\Carbon::parse($jadwalGanjil->tanggal)->translatedFormat('d F Y')
-                                                    : 'Tanggal belum ditentukan' }}
-                                        </div>
-
-                                        @else
-                                        <span class="badge badge-light-secondary mb-3">
-                                            Belum dijadwalkan
-                                        </span>
-
-                                        <div class="dashboard-muted fs-7">
-                                            Belum ada jadwal supervisi.
-                                        </div>
-                                        @endif
-                                    </div>
-                                </div>
-                            </div>
-
-                            {{-- Semester Genap --}}
-                            <div class="col-12 col-md-6">
-                                <div class="dashboard-semester-card h-100">
-
-                                    <div class="dashboard-semester-icon">
-                                        <i class="bi bi-calendar-event"></i>
-                                    </div>
-
-                                    <div class="flex-grow-1 min-w-0">
-                                        <h4 class="dashboard-heading fw-bold fs-6 mb-3">
-                                            Semester Genap
-                                        </h4>
-
-                                        @if(isset($jadwalGenap) && $jadwalGenap)
-
-                                        @php
-                                        $statusGenap = strtolower(
-                                        $jadwalGenap->status ?? 'terjadwal'
-                                        );
-                                        @endphp
-
-                                        @if($statusGenap === 'selesai')
-                                        <span class="badge badge-light-success mb-3">
-                                            <i class="bi bi-check-circle me-1"></i>
-                                            Selesai
-                                        </span>
-                                        @elseif(in_array($statusGenap, ['terjadwal', 'dijadwalkan']))
-                                        <span class="badge badge-light-primary mb-3">
-                                            <i class="bi bi-calendar-check me-1"></i>
-                                            Terjadwal
-                                        </span>
-                                        @else
-                                        <span class="badge badge-light-warning mb-3">
-                                            {{ $statusLabels[$statusGenap] ?? ucfirst(str_replace('_', ' ', $statusGenap)) }}
-                                        </span>
-                                        @endif
-
-                                        <div class="dashboard-muted fs-7">
-                                            <i class="bi bi-calendar3 me-1"></i>
-                                            {{ $jadwalGenap->tanggal
-                                                    ? \Carbon\Carbon::parse($jadwalGenap->tanggal)->translatedFormat('d F Y')
-                                                    : 'Tanggal belum ditentukan' }}
-                                        </div>
-
-                                        @else
-                                        <span class="badge badge-light-secondary mb-3">
-                                            Belum dijadwalkan
-                                        </span>
-
-                                        <div class="dashboard-muted fs-7">
-                                            Belum ada jadwal supervisi.
-                                        </div>
-                                        @endif
-                                    </div>
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-                </div> -->
 
             </div>
 
@@ -1059,7 +910,7 @@ $jumlahSupervisiMendatang = isset($agendaMendatang)
             {
                 key: 'dokumen',
                 match: [
-                    'dokumen', 'file', 'modul', 'atp', 'ap',
+                    'dokumen', 'file', 'modul', 'atp', 'cp',
                     'prota', 'prosem', 'bank soal', 'materi', 'arsip'
                 ],
                 url: @json(route('dokumen.index'))

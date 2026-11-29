@@ -27,12 +27,26 @@ class DokumenUploadMataPelajaranTest extends TestCase
             'golongan' => 'III/a',
             'mata_pelajaran' => $namaMataPelajaran,
             'password' => bcrypt('password'),
+            'is_active' => true,
         ]);
         $this->actingAs($guru);
 
+        $this->get(route('dokumen.index'))
+            ->assertOk()
+            ->assertSee('ATP & CP', false)
+            ->assertDontSee('ATP & AP', false);
+
+        $this->get('/dokumen/ap')
+            ->assertRedirect(route('dokumen.kategori', 'atp-cp'));
+
+        $this->get(route('dokumen.kategori', 'atp-ap'))
+            ->assertOk()
+            ->assertSee('ATP & CP');
+
         $kategori = [
             ['modul-ajar', 'Modul Ajar', true],
-            ['atp-ap', 'ATP', true],
+            ['atp-cp', 'ATP', true],
+            ['cp', 'CP', true],
             ['prota-prosem', 'PROTA', false],
             ['kisi-kisi', 'Kisi-Kisi', true],
             ['naskah-soal', 'Naskah Soal', true],
@@ -40,9 +54,19 @@ class DokumenUploadMataPelajaranTest extends TestCase
         ];
 
         foreach ($kategori as [$slug, $jenisDokumen, $kelasRequired]) {
-            $this->get(route('dokumen.kategori', $slug))
+            $response = $this->get(route('dokumen.kategori', $slug))
                 ->assertOk()
                 ->assertSee($namaMataPelajaran);
+
+            if ($kelasRequired) {
+                $response
+                    ->assertSee('data-value="7" data-label="Kelas 7"', false)
+                    ->assertSee('data-value="8" data-label="Kelas 8"', false)
+                    ->assertSee('data-value="9" data-label="Kelas 9"', false)
+                    ->assertDontSee('data-label="Kelas 10"', false)
+                    ->assertDontSee('data-label="Kelas 11"', false)
+                    ->assertDontSee('data-label="Kelas 12"', false);
+            }
 
             $data = [
                 'file' => UploadedFile::fake()->create(
@@ -57,12 +81,17 @@ class DokumenUploadMataPelajaranTest extends TestCase
                 'tahun_ajaran' => '2026/2027',
             ];
 
+            if ($slug === 'prota-prosem') {
+                $data['jenis_program'] = 'PROTA';
+            }
+
             if ($kelasRequired) {
-                $data['kelas'] = '10';
+                $data['kelas'] = '7';
             }
 
             $this->post(route('dokumen.store', $slug), $data)
-                ->assertRedirect(route('dokumen.kategori', $slug));
+                ->assertRedirect(route('dokumen.kategori', $slug))
+                ->assertSessionHasNoErrors();
 
             $dokumen = Dokumen::query()
                 ->where('jenis_dokumen', $jenisDokumen)
@@ -90,12 +119,13 @@ class DokumenUploadMataPelajaranTest extends TestCase
             'golongan' => 'III/a',
             'mata_pelajaran' => 'Matematika',
             'password' => bcrypt('password'),
+            'is_active' => true,
         ]);
         $this->actingAs($guru);
 
         $this->post(route('dokumen.store', 'modul-ajar'), [
             'file' => UploadedFile::fake()->create('modul.pdf', 10, 'application/pdf'),
-            'kelas' => '10',
+            'kelas' => '7',
             'mata_pelajaran' => 'Mata Pelajaran Tidak Terdaftar',
             'semester' => '1',
             'tahun_ajaran' => '2026/2027',
