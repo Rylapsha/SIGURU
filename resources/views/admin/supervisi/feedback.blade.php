@@ -10,27 +10,48 @@
     </div>
 
     <div class="mb-6">
-        <div>
-            <h2 class="fw-bold text-gray-900 mb-1">Feedback Supervisi</h2>
-            <div class="text-muted fs-6">Isi feedback, tindak lanjut, dan predikat untuk supervisi ini.</div>
-        </div>
+        <h2 class="fw-bold text-gray-900 mb-1">Feedback Supervisi</h2>
+        <div class="text-muted fs-6">Isi komentar, nilai, dan catatan tindak lanjut untuk supervisi ini.</div>
     </div>
 
     <form action="{{ route('admin.supervisi.penilaian', $item->id) }}" method="POST">
         @csrf
         @method('PATCH')
 
-        <div class="row g-6">
+        <div class="row g-6 align-items-stretch">
             <div class="col-xl-6">
                 <div class="card dashboard-panel h-100">
                     <div class="card-header border-0 pb-3">
-                        <h3 class="card-title fw-bold text-gray-800 mb-0">Tindak Lanjut</h3>
+                        <h3 class="card-title fw-bold text-gray-800 mb-0">Komentar & Nilai Supervisi</h3>
                     </div>
                     <div class="card-body pt-0">
-                        <div class="mb-4">
-                            <label class="form-label fw-semibold">Catatan Tindak Lanjut</label>
-                            <textarea name="tindak_lanjut" rows="8" class="form-control" placeholder="Tuliskan tindak lanjut...">{{ old('tindak_lanjut', $item->tindak_lanjut) }}</textarea>
+                        <div class="mb-5">
+                            <label for="feedback_admin" class="form-label fw-semibold">Komentar</label>
+                            <textarea id="feedback_admin" name="feedback_admin" rows="5" class="form-control" placeholder="Tuliskan komentar untuk guru...">{{ old('feedback_admin', $item->feedback_admin) }}</textarea>
+                            <div class="form-text text-muted">Komentar akan ditampilkan kepada guru.</div>
                         </div>
+
+
+                        <div class="mb-4">
+                            <label for="skor" class="form-label fw-semibold">Nilai Supervisi</label>
+                            <input
+                                type="number"
+                                id="skor"
+                                name="skor"
+                                min="0"
+                                max="100"
+                                step="1"
+                                inputmode="numeric"
+                                class="form-control @error('skor') is-invalid @enderror"
+                                value="{{ old('skor', $item->skor) }}"
+                                placeholder="Masukkan nilai 0–100"
+                                aria-describedby="skor-rentang skor-predikat">
+                            @error('skor')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                            <div id="skor-predikat" class="form-text fw-semibold mt-2" aria-live="polite">Masukkan nilai untuk melihat predikat.</div>
+                        </div>
+
                     </div>
                 </div>
             </div>
@@ -38,31 +59,10 @@
             <div class="col-xl-6">
                 <div class="card dashboard-panel h-100">
                     <div class="card-header border-0 pb-3">
-                        <h3 class="card-title fw-bold text-gray-800 mb-0">Feedback & Predikat</h3>
+                        <h3 class="card-title fw-bold text-gray-800 mb-0">Catatan Tindak Lanjut</h3>
                     </div>
-                    <div class="card-body pt-0">
-                        <div class="mb-4">
-                            <label class="form-label fw-semibold">Feedback & Komentar</label>
-                            <textarea name="feedback_admin" rows="8" class="form-control" placeholder="Tuliskan feedback untuk guru...">{{ old('feedback_admin', $item->feedback_admin) }}</textarea>
-                            <div class="form-text text-muted">Feedback ini dapat ditampilkan ke guru sesuai kebutuhan.</div>
-                        </div>
-
-                        <div class="mb-4">
-                            <label class="form-label fw-semibold">Predikat & Skor Arsip</label>
-                            <select name="predikat" class="form-select mb-2">
-                                <option value="" {{ old('predikat', $item->predikat) === null || old('predikat', $item->predikat) === '' ? 'selected' : '' }}>Pilih predikat</option>
-                                <option value="Kurang" {{ old('predikat', $item->predikat) === 'Kurang' ? 'selected' : '' }}>Kurang</option>
-                                <option value="Cukup" {{ old('predikat', $item->predikat) === 'Cukup' ? 'selected' : '' }}>Cukup</option>
-                                <option value="Baik" {{ old('predikat', $item->predikat) === 'Baik' ? 'selected' : '' }}>Baik</option>
-                                <option value="Sangat Baik" {{ old('predikat', $item->predikat) === 'Sangat Baik' ? 'selected' : '' }}>Sangat Baik</option>
-                            </select>
-                            <div class="border rounded bg-light p-3 text-muted small mb-0">
-                                Skor predikat:
-                                <strong class="text-gray-800">
-                                    {{ $item->skor ?? '-' }}
-                                </strong>
-                            </div>
-                        </div>
+                    <div class="card-body pt-0">    
+                        <textarea id="tindak_lanjut" name="tindak_lanjut" rows="12" class="form-control" placeholder="Tuliskan tindak lanjut...">{{ old('tindak_lanjut', $item->tindak_lanjut) }}</textarea>
                     </div>
                 </div>
             </div>
@@ -73,4 +73,48 @@
         </div>
     </form>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const input = document.getElementById('skor');
+        const predikat = document.getElementById('skor-predikat');
+
+        if (!input || !predikat) return;
+
+        function perbaruiPredikat() {
+            const rawValue = input.value.trim();
+
+            if (rawValue === '') {
+                predikat.textContent = 'Masukkan nilai untuk melihat predikat.';
+                input.setCustomValidity('');
+                return;
+            }
+
+            const nilai = Number(rawValue);
+            let label = '';
+
+            if (!Number.isInteger(nilai) || nilai < 0 || nilai > 100) {
+                predikat.textContent = 'Nilai harus berupa bilangan bulat antara 0 dan 100.';
+                input.setCustomValidity('Nilai harus berupa bilangan bulat antara 0 dan 100.');
+                return;
+            } else if (nilai <= 60) {
+                label = 'Sangat Kurang';
+            } else if (nilai <= 70) {
+                label = 'Kurang';
+            } else if (nilai <= 80) {
+                label = 'Cukup';
+            } else if (nilai <= 90) {
+                label = 'Baik';
+            } else {
+                label = 'Sangat Baik';
+            }
+
+            predikat.textContent = 'Predikat: ' + label;
+            input.setCustomValidity('');
+        }
+
+        input.addEventListener('input', perbaruiPredikat);
+        perbaruiPredikat();
+    });
+</script>
 @endsection

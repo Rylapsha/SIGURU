@@ -68,11 +68,17 @@ Route::middleware('teacher')->group(function () {
     Route::get('/profil', [GuruProfileController::class, 'index'])
         ->name('profil');
 
+    Route::get('/profil/edit', [GuruProfileController::class, 'edit'])
+        ->name('profil.edit');
+
     Route::get('/profil/foto', [GuruProfileController::class, 'showFoto'])
         ->name('profil.foto.show');
 
     Route::put('/profil/foto', [GuruProfileController::class, 'updateFoto'])
         ->name('profil.foto.update');
+
+    Route::put('/profil/tanggal-lahir', [GuruProfileController::class, 'updateTanggalLahir'])
+        ->name('profil.tanggal-lahir.update');
 
     // Dokumen Guru
     Route::get('/dokumen', [DokumenController::class, 'index'])
@@ -158,11 +164,17 @@ Route::prefix('admin')
         Route::get('/profil', [AdminProfileController::class, 'index'])
             ->name('profil');
 
+        Route::get('/profil/edit', [AdminProfileController::class, 'edit'])
+            ->name('profil.edit');
+
         Route::get('/profil/foto', [AdminProfileController::class, 'showFoto'])
             ->name('profil.foto.show');
 
         Route::put('/profil/foto', [AdminProfileController::class, 'updateFoto'])
             ->name('profil.foto.update');
+
+        Route::put('/profil/tanggal-lahir', [AdminProfileController::class, 'updateTanggalLahir'])
+            ->name('profil.tanggal-lahir.update');
 
         // Data Guru
         Route::get('/guru', [AdminGuruController::class, 'index'])

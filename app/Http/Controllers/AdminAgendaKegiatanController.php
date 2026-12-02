@@ -60,7 +60,7 @@ class AdminAgendaKegiatanController extends Controller
             'tanggal' => ['required', 'date'],
             'jam' => ['required', 'date_format:H:i'],
             'lokasi' => ['required', 'string', 'max:255'],
-            'keterangan' => ['required', 'string', 'max:1000'],
+            'keterangan' => ['nullable', 'string', 'max:1000'],
             'status' => ['required', 'string', 'max:50'],
         ], [
             'judul.required' => 'Judul kegiatan wajib diisi.',
@@ -71,7 +71,6 @@ class AdminAgendaKegiatanController extends Controller
             'jam.date_format' => 'Format jam harus HH:MM.',
             'lokasi.required' => 'Lokasi kegiatan wajib diisi.',
             'lokasi.max' => 'Lokasi maksimal 255 karakter.',
-            'keterangan.required' => 'Keterangan kegiatan wajib diisi.',
             'keterangan.max' => 'Keterangan maksimal 1000 karakter.',
             'status.required' => 'Status kegiatan wajib diisi.',
         ]);
@@ -104,7 +103,7 @@ class AdminAgendaKegiatanController extends Controller
             'tanggal' => ['required', 'date'],
             'jam' => ['required', 'date_format:H:i'],
             'lokasi' => ['required', 'string', 'max:255'],
-            'keterangan' => ['required', 'string', 'max:1000'],
+            'keterangan' => ['nullable', 'string', 'max:1000'],
             'status' => ['required', 'string', 'max:50'],
         ], [
             'judul.required' => 'Judul kegiatan wajib diisi.',
@@ -115,7 +114,6 @@ class AdminAgendaKegiatanController extends Controller
             'jam.date_format' => 'Format jam harus HH:MM.',
             'lokasi.required' => 'Lokasi kegiatan wajib diisi.',
             'lokasi.max' => 'Lokasi maksimal 255 karakter.',
-            'keterangan.required' => 'Keterangan kegiatan wajib diisi.',
             'keterangan.max' => 'Keterangan maksimal 1000 karakter.',
             'status.required' => 'Status kegiatan wajib diisi.',
         ]);

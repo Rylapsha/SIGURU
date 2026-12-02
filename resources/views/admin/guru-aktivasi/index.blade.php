@@ -4,39 +4,57 @@
 @section('page_title', 'Aktivasi Akun Guru')
 
 @section('content')
-<section class="card dashboard-panel">
+<section class="card dashboard-panel activation-guru-panel">
     <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <div>
-            <h2 class="card-title m-5">Status Aktivasi Akun Guru</h2>
-        </div>
+        <h2 class="card-title m-0">Status Aktivasi Akun Guru</h2>
 
-        <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 ms-auto">
-            <form method="GET" action="{{ route('admin.aktivasi-guru.index') }}" class="m-0">
+        <div class="activation-guru-toolbar">
+            @if ($jumlahBelumAktif > 0)
+            <form method="POST" action="{{ route('admin.aktivasi-guru.export') }}" class="m-0">
+                @csrf
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-file-earmark-spreadsheet me-2"></i>
+                    Buat kode aktivasi semua guru
+                </button>
+            </form>
+            @endif
+
+            <form method="GET" action="{{ route('admin.aktivasi-guru.index') }}" class="activation-guru-search-filter">
                 <label for="activation-guru-search" class="visually-hidden">Cari nama atau NIP guru</label>
-                <div class="input-group" style="width: 320px; max-width: 100%;">
+                <div class="input-group activation-guru-search">
                     <input id="activation-guru-search" type="search" name="search" value="{{ $search }}"
                         class="form-control form-control-solid" placeholder="Cari nama atau NIP guru..."
                         aria-label="Cari nama atau NIP guru">
                     <button type="submit" class="btn btn-light-primary" aria-label="Cari guru" title="Cari guru">
                         <i class="bi bi-search"></i>
                     </button>
-                    @if ($search !== '')
-                    <a href="{{ route('admin.aktivasi-guru.index') }}" class="btn btn-light" aria-label="Reset pencarian" title="Reset pencarian">
-                        <i class="bi bi-x-lg"></i>
-                    </a>
-                    @endif
+                </div>
+
+                <div class="dropdown activation-guru-filter">
+                    <button type="button" class="btn btn-light btn-icon" data-bs-toggle="dropdown"
+                        data-bs-auto-close="outside" aria-label="Filter status akun" title="Filter status akun">
+                        <i class="bi bi-funnel fs-4"></i>
+                        <span class="visually-hidden">Filter</span>
+                    </button>
+
+                    <div class="dropdown-menu dropdown-menu-end p-4 shadow-sm activation-guru-filter-menu">
+                        <div class="fw-bold text-gray-800 mb-3">Filter Status Akun</div>
+                        <label for="activation-guru-status" class="form-label fw-semibold">Status akun</label>
+                        <select id="activation-guru-status" name="status" class="form-select form-select-solid mb-3">
+                            <option value="" @selected($status === '')>Semua status</option>
+                            <option value="belum_aktif" @selected($status === 'belum_aktif')>Belum diaktivasi</option>
+                            <option value="aktif" @selected($status === 'aktif')>Sudah diaktivasi</option>
+                            <option value="admin" @selected($status === 'admin')>Akun Admin</option>
+                        </select>
+
+                        <div class="d-flex gap-2">
+                            <a href="{{ route('admin.aktivasi-guru.index', $search !== '' ? ['search' => $search] : []) }}"
+                                class="btn btn-light btn-sm flex-grow-1">Reset Filter</a>
+                            <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Terapkan</button>
+                        </div>
+                    </div>
                 </div>
             </form>
-
-            @if ($jumlahBelumAktif > 0)
-            <form method="POST" action="{{ route('admin.aktivasi-guru.export') }}" class="m-0">
-                @csrf
-                <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-file-earmark-spreadsheet me-2"></i>
-                    Generate Semua & Ekspor Excel
-                </button>
-            </form>
-            @endif
         </div>
     </div>
 
@@ -47,7 +65,7 @@
 
         @if ($gurus->isEmpty())
         <div class="text-center text-muted py-10">
-            {{ $search !== '' ? 'Tidak ada guru yang cocok dengan pencarian.' : 'Belum ada data guru.' }}
+            {{ $search !== '' || $status !== '' ? 'Tidak ada guru yang cocok dengan pencarian atau filter status.' : 'Belum ada data guru.' }}
         </div>
         @else
         <div class="table-responsive">
@@ -80,7 +98,7 @@
                         </td>
                         <td>
                             @if ($adminRole)
-                            <span class="text-muted">—</span>
+                            <span class="text-muted">&mdash;</span>
                             @elseif ($guru->activation)
                             <span class="badge badge-light-success">Sudah dibuat</span>
                             <div class="text-muted fs-7 mt-1">
@@ -99,7 +117,7 @@
                         </td>
                         <td class="text-end">
                             @if ($adminRole)
-                            <span class="text-muted">—</span>
+                            <span class="text-muted">&mdash;</span>
                             @elseif ($guru->is_active)
                             <form method="POST" action="{{ route('admin.aktivasi-guru.deactivate', $guru) }}"
                                 class="d-inline" data-deactivate-guru-form>
@@ -137,6 +155,61 @@
     </div>
 </section>
 @endsection
+
+@push('styles')
+<style>
+    .activation-guru-toolbar,
+    .activation-guru-search-filter {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .activation-guru-toolbar {
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        margin-left: auto;
+    }
+
+    .activation-guru-search-filter {
+        flex-wrap: nowrap;
+        margin: 0;
+    }
+
+    .activation-guru-search {
+        width: clamp(200px, 26vw, 320px);
+        flex: 0 1 auto;
+    }
+
+    .activation-guru-filter {
+        flex: 0 0 auto;
+    }
+
+    .activation-guru-filter-menu {
+        width: 280px;
+        max-width: calc(100vw - 32px);
+    }
+
+    @media (max-width: 767px) {
+        .activation-guru-toolbar {
+            width: 100%;
+            justify-content: flex-start;
+            margin-left: 0;
+        }
+
+        .activation-guru-search-filter {
+            min-width: 0;
+            flex: 1 1 100%;
+        }
+
+        .activation-guru-search {
+            width: auto;
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+    }
+</style>
+@endpush
 
 @push('scripts')
 <script>

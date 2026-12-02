@@ -4,6 +4,19 @@
 @section('page_title', 'Detail Supervisi')
 
 @section('content')
+@php
+    $nilai = $item->skor;
+    $predikat = match (true) {
+        $nilai === null => null,
+        (int) $nilai <= 60 => 'Sangat Kurang',
+        (int) $nilai <= 70 => 'Kurang',
+        (int) $nilai <= 80 => 'Cukup',
+        (int) $nilai <= 90 => 'Baik',
+        (int) $nilai <= 100 => 'Sangat Baik',
+        default => null,
+    };
+@endphp
+
 <div class="container-fluid px-0">
     <div class="mb-5">
         <x-back-button :fallback="route('admin.supervisi.index')" />
@@ -54,12 +67,14 @@
         <div class="col-12">
             <div class="card dashboard-panel h-100">
                 <div class="card-header border-0 pb-3">
-                    <h3 class="card-title fw-bold text-gray-800 mb-0">Skor Predikat</h3>
+                    <h3 class="card-title fw-bold text-gray-800 mb-0">Nilai Supervisi</h3>
                 </div>
                 <div class="card-body pt-0">
                     <div class="border rounded bg-light p-4 text-center">
-                        <div class="display-6 fw-bold text-gray-900">{{ $item->skor ?? '-' }}</div>
-                        <div class="text-muted mt-2">Skor arsip supervisi</div>
+                        <div class="display-6 fw-bold text-gray-900">{{ $nilai ?? '-' }}</div>
+                        <div class="text-gray-900 fw-bold mt-2">
+                            {{ $predikat ? 'Predikat: ' . $predikat : 'Predikat belum tersedia' }}
+                        </div>
                     </div>
                 </div>
             </div>

@@ -180,21 +180,30 @@
                             Mata Pelajaran
                         </label>
 
-                        <div class="position-relative custom-subject-picker" data-custom-subject-picker>
-                            <input
-                                name="mata_pelajaran"
-                                id="mata_pelajaran"
-                                type="text"
-                                class="form-control custom-subject-input"
-                                value="{{ old('mata_pelajaran') }}"
-                                placeholder="Pilih mata pelajaran"
-                                autocomplete="off"
-                                required>
+                        @php
+                        $mataPelajaranUpload = old('mata_pelajaran', $mataPelajaranDefault);
+                        @endphp
+                        <select name="mata_pelajaran" id="mata_pelajaran" class="form-select" required>
+                            @if (count($mataPelajaranList) !== 1)
+                            <option value="" disabled @selected($mataPelajaranUpload==='' )>
+                                {{ count($mataPelajaranList) > 1 ? 'Pilih mata pelajaran' : 'Mata pelajaran belum diatur' }}
+                            </option>
+                            @endif
 
-                            <div class="custom-subject-suggestions d-none" role="listbox" aria-label="Pilihan mata pelajaran">
-                                <div class="custom-subject-list"></div>
-                            </div>
-                        </div>
+                            @foreach ($mataPelajaranList as $mapel)
+                            <option value="{{ $mapel }}" @selected($mataPelajaranUpload===$mapel)>
+                                {{ $mapel }}
+                            </option>
+                            @endforeach
+                        </select>
+                        @if (count($mataPelajaranList) > 1)
+
+                        @elseif (count($mataPelajaranList) === 0)
+                        <div class="form-text text-danger">Minta admin mengisi mata pelajaran yang Anda ampu sebelum mengunggah dokumen.</div>
+                        @endif
+                        @error('mata_pelajaran')
+                        <div class="text-danger fs-7 mt-2">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     <div class="col-md-12 col-xl-12">

@@ -53,10 +53,13 @@
                     </div>
 
                     <div class="card mb-5 mb-xl-10 w-100">
-                        <div class="card-header">
-                            <div class="card-title">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <div class="card-title mb-0">
                                 <h3 class="fw-bold m-0">Informasi Profil</h3>
                             </div>
+                            <a href="{{ route('admin.profil.edit') }}" class="btn btn-sm btn-primary">
+                                <i class="bi bi-pencil-square me-1"></i>Edit Profil
+                            </a>
                         </div>
 
                         <div class="card-body py-4">

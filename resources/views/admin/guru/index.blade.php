@@ -194,12 +194,25 @@
     </div>
 
     @foreach ($gurus as $guru)
+    @php
+        $mapelGuru = array_values(array_unique(array_filter(array_map(
+            'trim',
+            preg_split('/[;,]/', (string) $guru->mata_pelajaran)
+        ))));
+        $editFormGuruId = old('_edit_guru_id');
+        $formIniGuruYangDiedit = (string) $editFormGuruId === (string) $guru->id;
+        $mapelTerpilih = $formIniGuruYangDiedit
+            ? old('mata_pelajaran', $mapelGuru)
+            : $mapelGuru;
+        $mapelTerpilih = is_array($mapelTerpilih) ? $mapelTerpilih : [];
+    @endphp
     <div class="modal fade" id="editGuruModal{{ $guru->id }}" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <form method="POST" action="{{ route('admin.guru.update', $guru->id) }}">
                     @csrf
                     @method('PUT')
+                    <input type="hidden" name="_edit_guru_id" value="{{ $guru->id }}">
                     <div class="modal-header">
                         <h5 class="modal-title">Edit Guru</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -207,27 +220,43 @@
                     <div class="modal-body">
                         <div class="mb-3">
                             <label for="edit-nip-{{ $guru->id }}" class="form-label">NIP</label>
-                            <input type="text" id="edit-nip-{{ $guru->id }}" name="nip" class="form-control" value="{{ old('nip', $guru->nip) }}" required>
+                            <input type="text" id="edit-nip-{{ $guru->id }}" name="nip" class="form-control" value="{{ $formIniGuruYangDiedit ? old('nip', $guru->nip) : $guru->nip }}" required>
                         </div>
                         <div class="mb-3">
                             <label for="edit-nama-{{ $guru->id }}" class="form-label">Nama Lengkap</label>
-                            <input type="text" id="edit-nama-{{ $guru->id }}" name="nama_lengkap" class="form-control" value="{{ old('nama_lengkap', $guru->nama_lengkap) }}" required>
+                            <input type="text" id="edit-nama-{{ $guru->id }}" name="nama_lengkap" class="form-control" value="{{ $formIniGuruYangDiedit ? old('nama_lengkap', $guru->nama_lengkap) : $guru->nama_lengkap }}" required>
                         </div>
                         <div class="mb-3">
                             <label for="edit-golongan-{{ $guru->id }}" class="form-label">Golongan</label>
-                            <input type="text" id="edit-golongan-{{ $guru->id }}" name="golongan" class="form-control" value="{{ old('golongan', $guru->golongan) }}" required>
+                            <input type="text" id="edit-golongan-{{ $guru->id }}" name="golongan" class="form-control" value="{{ $formIniGuruYangDiedit ? old('golongan', $guru->golongan) : $guru->golongan }}" required>
                         </div>
                         <div class="mb-3">
-                            <label for="edit-mapel-{{ $guru->id }}" class="form-label">Mata Pelajaran</label>
-                            <select id="edit-mapel-{{ $guru->id }}" name="mata_pelajaran" class="form-select" required>
-                                <option value="">Pilih mata pelajaran</option>
+                            <div class="form-label">Mata Pelajaran</div>
+                            <div class="edit-mapel-options border rounded p-3" style="max-height: 190px; overflow-y: auto;">
                                 @foreach ($daftarMataPelajaran as $mapel)
-                                <option value="{{ $mapel }}" @selected(old('mata_pelajaran', $guru->mata_pelajaran) === $mapel)>
-                                    {{ $mapel }}
-                                </option>
+                                <div class="form-check mb-2">
+                                    <input
+                                        type="checkbox"
+                                        id="edit-mapel-{{ $guru->id }}-{{ $loop->index }}"
+                                        name="mata_pelajaran[]"
+                                        value="{{ $mapel }}"
+                                        class="form-check-input edit-mapel-checkbox"
+                                        @checked(in_array($mapel, $mapelTerpilih, true))>
+                                    <label class="form-check-label" for="edit-mapel-{{ $guru->id }}-{{ $loop->index }}">{{ $mapel }}</label>
+                                </div>
                                 @endforeach
-                            </select>
+                            </div>
+                            <div class="form-text">Pilih satu atau dua mata pelajaran yang diampu.</div>
                         </div>
+                        @if ($formIniGuruYangDiedit && $errors->any())
+                        <div class="alert alert-danger py-3 mb-0">
+                            <ul class="mb-0 ps-5">
+                                @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                        @endif
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
@@ -315,4 +344,35 @@
         </div>
     </div>
 </div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.edit-mapel-options').forEach(function (container) {
+            const checkboxes = Array.from(container.querySelectorAll('.edit-mapel-checkbox'));
+
+            function updateDisabledOptions() {
+                const jumlahTerpilih = checkboxes.filter(function (checkbox) {
+                    return checkbox.checked;
+                }).length;
+
+                checkboxes.forEach(function (checkbox) {
+                    checkbox.disabled = jumlahTerpilih >= 2 && !checkbox.checked;
+                });
+            }
+
+            checkboxes.forEach(function (checkbox) {
+                checkbox.addEventListener('change', updateDisabledOptions);
+            });
+            updateDisabledOptions();
+        });
+
+        const guruIdDenganError = @json(old('_edit_guru_id'));
+        const modalEdit = guruIdDenganError
+            ? document.getElementById('editGuruModal' + guruIdDenganError)
+            : null;
+
+        if (modalEdit && window.bootstrap) {
+            bootstrap.Modal.getOrCreateInstance(modalEdit).show();
+        }
+    });
+</script>
 @endsection

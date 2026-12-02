@@ -18,9 +18,34 @@ class AdminGuruActivationController extends Controller
     public function index(Request $request)
     {
         $search = trim((string) $request->query('search', ''));
+        $status = (string) $request->query('status', '');
+        if (!in_array($status, ['aktif', 'belum_aktif', 'admin'], true)) {
+            $status = '';
+        }
+
         $adminRoleByNip = $this->adminRoleByNip();
 
         $guruQuery = Guru::with('activation');
+
+        if ($status === 'aktif') {
+            $guruQuery->where('is_active', true);
+
+            if ($adminRoleByNip !== []) {
+                $guruQuery->whereNotIn('nip', array_keys($adminRoleByNip));
+            }
+        } elseif ($status === 'belum_aktif') {
+            $guruQuery->where('is_active', false);
+
+            if ($adminRoleByNip !== []) {
+                $guruQuery->whereNotIn('nip', array_keys($adminRoleByNip));
+            }
+        } elseif ($status === 'admin') {
+            if ($adminRoleByNip === []) {
+                $guruQuery->whereRaw('1 = 0');
+            } else {
+                $guruQuery->whereIn('nip', array_keys($adminRoleByNip));
+            }
+        }
 
         if ($search !== '') {
             $guruQuery->where(function ($query) use ($search) {
@@ -46,6 +71,7 @@ class AdminGuruActivationController extends Controller
             'gurus',
             'jumlahBelumAktif',
             'search',
+            'status',
             'adminRoleByNip'
         ));
     }

@@ -107,13 +107,54 @@
         }
 
         .slogan {
-            display: inline-block;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            max-width: 500px;
+            height: 46px;
             margin-top: 28px;
-            padding: 10px 18px;
+            padding: 0 14px;
             border: 1px solid rgba(255, 255, 255, 0.35);
-            border-radius: 30px;
+            border-radius: 12px;
             font-size: 14px;
             background: rgba(255, 255, 255, 0.10);
+            gap: 12px;
+        }
+
+        .slogan strong {
+            flex: 0 0 auto;
+            font-size: 16px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .slogan>span:first-of-type {
+            flex: 0 0 auto;
+            color: rgba(255, 255, 255, 0.75);
+        }
+
+        .slogan-marquee {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .slogan-track {
+            display: flex;
+            width: max-content;
+            animation: slogan-scroll 24s linear infinite;
+        }
+
+        .slogan-track>span {
+            flex: 0 0 auto;
+            padding-right: 28px;
+        }
+
+        @keyframes slogan-scroll {
+            to {
+                transform: translateX(-50%);
+            }
         }
 
         .school-address {
@@ -403,6 +444,10 @@
                 font-size: 12px;
             }
 
+            .slogan strong {
+                font-size: 14px;
+            }
+
             .school-address {
                 font-size: 11px;
             }
@@ -462,7 +507,14 @@
                 </h1>
 
                 <div class="slogan">
-                    Berilmu • Berkarakter • Berprestasi
+                    <strong>CEKAS</strong>
+                    <span aria-hidden="true">|</span>
+                    <span class="slogan-marquee">
+                        <span class="slogan-track">
+                            <span>Cerdas • Edukatif • Kreatif • Amanah • Sigap</span>
+                            <span aria-hidden="true">Cerdas • Edukatif • Kreatif • Amanah • Sigap</span>
+                        </span>
+                    </span>
                 </div>
 
             </div>

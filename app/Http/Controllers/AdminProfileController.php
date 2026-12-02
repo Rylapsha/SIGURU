@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Admin;
 use App\Services\FileCompressionService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class AdminProfileController extends Controller
@@ -19,6 +20,17 @@ class AdminProfileController extends Controller
         $admin->load('guru');
 
         return view('admin.profil', compact('admin'));
+    }
+
+    public function edit()
+    {
+        if (!session()->has('admin_id')) {
+            return redirect()->route('login');
+        }
+
+        $admin = Admin::with('guru')->findOrFail(session('admin_id'));
+
+        return view('admin.profil-edit', compact('admin'));
     }
 
     public function showFoto()
@@ -98,5 +110,29 @@ class AdminProfileController extends Controller
         return redirect()
             ->route('admin.profil')
             ->with('success', 'Foto profil berhasil diperbarui.');
+    }
+
+    public function updateTanggalLahir(Request $request)
+    {
+        $data = $request->validate([
+            'tanggal_lahir' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
+        ]);
+
+        $admin = Admin::with('guru')->findOrFail(session('admin_id'));
+        $tanggalLahir = $data['tanggal_lahir'] ?? null;
+
+        DB::transaction(function () use ($admin, $tanggalLahir) {
+            $admin->tanggal_lahir = $tanggalLahir;
+            $admin->save();
+
+            if ($admin->guru) {
+                $admin->guru->tanggal_lahir = $tanggalLahir;
+                $admin->guru->save();
+            }
+        });
+
+        return redirect()
+            ->route('admin.profil')
+            ->with('success', 'Tanggal lahir berhasil diperbarui.');
     }
 }

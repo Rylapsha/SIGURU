@@ -309,8 +309,15 @@ class AdminSupervisiController extends Controller
 
         $data = $request->validate([
             'tindak_lanjut' => ['nullable', 'string', 'max:10000'],
-            'predikat' => ['nullable', 'string', Rule::in(['Kurang', 'Cukup', 'Baik', 'Sangat Baik'])],
+            'skor' => [
+                'nullable',
+                'integer',
+                Rule::in(range(0, 100)),
+            ],
             'feedback_admin' => ['nullable', 'string', 'max:10000'],
+        ], [
+            'skor.in' => 'Nilai supervisi harus berada pada rentang 0–100.',
+            'skor.integer' => 'Nilai supervisi harus berupa bilangan bulat.',
         ]);
 
         $exists = DB::table('supervisis')->where('id', $id)->exists();
@@ -319,19 +326,21 @@ class AdminSupervisiController extends Controller
             abort(404);
         }
 
-        $skorMap = [
-            'Kurang' => 25,
-            'Cukup' => 50,
-            'Baik' => 75,
-            'Sangat Baik' => 100,
-        ];
+        $predikat = match (true) {
+            !isset($data['skor']) => null,
+            $data['skor'] <= 60 => 'Sangat Kurang',
+            $data['skor'] <= 70 => 'Kurang',
+            $data['skor'] <= 80 => 'Cukup',
+            $data['skor'] <= 90 => 'Baik',
+            default => 'Sangat Baik',
+        };
 
         DB::table('supervisis')
             ->where('id', $id)
             ->update([
                 'tindak_lanjut' => $data['tindak_lanjut'] ?? null,
-                'predikat' => $data['predikat'] ?? null,
-                'skor' => $data['predikat'] ? ($skorMap[$data['predikat']] ?? null) : null,
+                'skor' => $data['skor'] ?? null,
+                'predikat' => $predikat,
                 'feedback_admin' => $data['feedback_admin'] ?? null,
                 'updated_at' => now(),
             ]);

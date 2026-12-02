@@ -384,7 +384,7 @@
                             <label
                                 for="edit-keterangan-{{ $item->id }}"
                                 class="form-label fw-semibold">
-                                Keterangan
+                                Keterangan (opsional)
                             </label>
 
                             <textarea
@@ -392,8 +392,7 @@
                                 name="keterangan"
                                 class="form-control"
                                 rows="3"
-                                placeholder="Tambahkan keterangan kegiatan"
-                                required>{{ old('keterangan', $item->keterangan) }}</textarea>
+                                placeholder="Tambahkan keterangan kegiatan (opsional)">{{ old('keterangan', $item->keterangan) }}</textarea>
                         </div>
 
                     </div>
@@ -628,7 +627,7 @@
 
                         <div class="col-12">
                             <label for="keterangan" class="form-label fw-semibold">
-                                Keterangan
+                                Keterangan (opsional)
                             </label>
 
                             <textarea
@@ -636,8 +635,7 @@
                                 name="keterangan"
                                 class="form-control"
                                 rows="3"
-                                placeholder="Tambahkan keterangan kegiatan"
-                                required>{{ old('keterangan') }}</textarea>
+                                placeholder="Tambahkan keterangan kegiatan (opsional)">{{ old('keterangan') }}</textarea>
                         </div>
 
                     </div>

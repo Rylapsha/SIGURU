@@ -20,7 +20,6 @@ class Supervisi extends Model
         'status',
         'hasil_observasi',
         'tindak_lanjut',
-        'predikat',
         'skor',
         'feedback_admin',
         'surat_pemberitahuan_path',
@@ -31,6 +30,7 @@ class Supervisi extends Model
     {
         return [
             'tanggal' => 'date',
+            'skor' => 'integer',
         ];
     }
 

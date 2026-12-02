@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Dokumen;
 use App\Models\KomentarDokumen;
-use App\Models\MataPelajaran;
 use App\Services\FileCompressionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -37,6 +36,16 @@ class DokumenController extends Controller
     private function daftarKelas(): array
     {
         return ['7', '8', '9'];
+    }
+
+    private function mataPelajaranGuru(): array
+    {
+        $mataPelajaran = Auth::user()?->mata_pelajaran ?? '';
+
+        return array_values(array_unique(array_filter(
+            array_map('trim', preg_split('/[;,]/', (string) $mataPelajaran)),
+            fn ($mapel) => $mapel !== '' && strcasecmp($mapel, 'Tidak ada') !== 0
+        )));
     }
 
     private function slugJenisDokumen(string $jenis): string
@@ -128,6 +137,7 @@ class DokumenController extends Controller
             true
         );
         $isSemesterRequired = $jenisLabel !== 'PROTA';
+        $mataPelajaranGuru = $this->mataPelajaranGuru();
 
         $validated = $request->validate([
             'file' => [
@@ -144,6 +154,7 @@ class DokumenController extends Controller
             'mata_pelajaran' => [
                 'required',
                 'string',
+                Rule::in($mataPelajaranGuru),
                 Rule::exists('mata_pelajarans', 'nama'),
             ],
             'semester' => [
@@ -171,6 +182,8 @@ class DokumenController extends Controller
             'kelas.in' => 'Kelas dokumen tidak valid.',
             'mata_pelajaran.required' =>
                 'Pilih mata pelajaran dokumen terlebih dahulu.',
+            'mata_pelajaran.in' =>
+                'Pilih mata pelajaran yang diampu oleh akun guru ini.',
             'mata_pelajaran.exists' =>
                 'Mata pelajaran dokumen tidak valid.',
             'semester.required' =>
@@ -395,10 +408,10 @@ class DokumenController extends Controller
 
         $tahunAjaranAktif = $this->tahunAjaranAktif();
         $kelasList = $this->daftarKelas();
-        $mataPelajaranList = MataPelajaran::query()
-            ->orderBy('nama')
-            ->pluck('nama')
-            ->all();
+        $mataPelajaranList = $this->mataPelajaranGuru();
+        $mataPelajaranDefault = count($mataPelajaranList) === 1
+            ? $mataPelajaranList[0]
+            : '';
         $tahunAjaranOptions = Dokumen::where('guru_id', Auth::id())
             ->whereNotNull('tahun_ajaran')
             ->distinct()
@@ -428,6 +441,7 @@ class DokumenController extends Controller
             'komentarPerDokumen',
             'kelasList',
             'mataPelajaranList',
+            'mataPelajaranDefault',
             'tahunAjaranOptions',
             'tahunAjaranAktif'
         ));

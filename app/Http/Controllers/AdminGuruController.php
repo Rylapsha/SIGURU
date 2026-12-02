@@ -113,10 +113,15 @@ class AdminGuruController extends Controller
 
         // Filter mata pelajaran.
         if ($request->filled('mata_pelajaran')) {
-            $query->where(
-                'mata_pelajaran',
-                $request->mata_pelajaran
-            );
+            $mapel = trim($request->input('mata_pelajaran'));
+
+            $query->where(function ($mapelQuery) use ($mapel) {
+                $mapelQuery
+                    ->where('mata_pelajaran', $mapel)
+                    ->orWhere('mata_pelajaran', 'like', $mapel . '; %')
+                    ->orWhere('mata_pelajaran', 'like', '%; ' . $mapel . '; %')
+                    ->orWhere('mata_pelajaran', 'like', '%; ' . $mapel);
+            });
         }
 
         // Pagination 5 guru per halaman.
@@ -223,29 +228,34 @@ class AdminGuruController extends Controller
             'nip' => ['required', 'string', 'max:30', Rule::unique('gurus', 'nip')->ignore($guru->id)],
             'nama_lengkap' => ['required', 'string', 'max:150'],
             'golongan' => ['required', 'string', 'max:50'],
-            'mata_pelajaran' => [
+            'mata_pelajaran' => ['required', 'array', 'min:1', 'max:2'],
+            'mata_pelajaran.*' => [
                 'required',
                 'string',
                 'max:100',
-                Rule::when(
-                    $request->input('mata_pelajaran') !== 'Tidak ada',
-                    Rule::exists('mata_pelajarans', 'nama')
-                ),
+                'distinct',
+                Rule::exists('mata_pelajarans', 'nama'),
             ],
         ], [
             'nip.required' => 'NIP guru wajib diisi.',
             'nip.unique' => 'NIP guru sudah terdaftar.',
             'nama_lengkap.required' => 'Nama lengkap guru wajib diisi.',
             'golongan.required' => 'Golongan guru wajib diisi.',
-            'mata_pelajaran.required' => 'Mata pelajaran wajib dipilih.',
-            'mata_pelajaran.exists' => 'Mata pelajaran tidak valid.',
+            'mata_pelajaran.required' => 'Pilih minimal satu mata pelajaran.',
+            'mata_pelajaran.array' => 'Pilihan mata pelajaran tidak valid.',
+            'mata_pelajaran.min' => 'Pilih minimal satu mata pelajaran.',
+            'mata_pelajaran.max' => 'Guru dapat mengampu maksimal dua mata pelajaran.',
+            'mata_pelajaran.*.distinct' => 'Mata pelajaran yang sama tidak dapat dipilih dua kali.',
+            'mata_pelajaran.*.exists' => 'Mata pelajaran tidak valid.',
         ]);
+
+        $mataPelajaran = implode('; ', array_map('trim', $validated['mata_pelajaran']));
 
         $guru->fill([
             'nip' => trim($validated['nip']),
             'nama_lengkap' => trim($validated['nama_lengkap']),
             'golongan' => trim($validated['golongan']),
-            'mata_pelajaran' => trim($validated['mata_pelajaran']),
+            'mata_pelajaran' => $mataPelajaran,
         ]);
 
         $guru->save();

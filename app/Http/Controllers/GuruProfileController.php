@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Admin;
 use App\Services\FileCompressionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class GuruProfileController extends Controller
@@ -18,6 +20,13 @@ class GuruProfileController extends Controller
         $guru = Auth::user();
 
         return view('guru.profileguru', compact('guru'));
+    }
+
+    public function edit()
+    {
+        $guru = Auth::user();
+
+        return view('guru.profileguru-edit', compact('guru'));
     }
 
     public function showFoto()
@@ -90,5 +99,28 @@ class GuruProfileController extends Controller
         return redirect()
             ->route('profil')
             ->with('success', $message);
+    }
+
+    public function updateTanggalLahir(Request $request)
+    {
+        $data = $request->validate([
+            'tanggal_lahir' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
+        ]);
+
+        $guru = Auth::user();
+        $tanggalLahir = $data['tanggal_lahir'] ?? null;
+
+        DB::transaction(function () use ($guru, $tanggalLahir) {
+            $guru->tanggal_lahir = $tanggalLahir;
+            $guru->save();
+
+            Admin::query()
+                ->where('nip', $guru->nip)
+                ->update(['tanggal_lahir' => $tanggalLahir]);
+        });
+
+        return redirect()
+            ->route('profil')
+            ->with('success', 'Tanggal lahir berhasil diperbarui.');
     }
 }
