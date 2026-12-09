@@ -562,7 +562,18 @@ $jumlahSupervisiMendatang = isset($agendaMendatang)
     }
 
     .dashboard-agenda-card .card-body {
+        flex: 1 1 auto;
+        min-height: 0;
         padding-top: 1rem;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .dashboard-agenda-card {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
     }
 
     .dashboard-agenda-item {
@@ -742,6 +753,10 @@ $jumlahSupervisiMendatang = isset($agendaMendatang)
             width: 100%;
         }
 
+        .dashboard-agenda-card {
+            max-height: min(75vh, 720px);
+        }
+
         .dashboard-donut-chart {
             max-width: 230px;
         }
@@ -814,6 +829,28 @@ $jumlahSupervisiMendatang = isset($agendaMendatang)
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        const mainColumn = document.querySelector('.dashboard-main');
+        const agendaCard = document.querySelector('.dashboard-agenda-card');
+        const desktopLayout = window.matchMedia('(min-width: 1200px)');
+
+        if (mainColumn && agendaCard) {
+            const alignAgendaCard = function() {
+                if (desktopLayout.matches) {
+                    agendaCard.style.height = Math.ceil(mainColumn.getBoundingClientRect().height) + 'px';
+                } else {
+                    agendaCard.style.removeProperty('height');
+                }
+            };
+
+            if ('ResizeObserver' in window) {
+                new ResizeObserver(alignAgendaCard).observe(mainColumn);
+            }
+
+            window.addEventListener('resize', alignAgendaCard, { passive: true });
+            window.addEventListener('load', alignAgendaCard, { once: true });
+            desktopLayout.addEventListener('change', alignAgendaCard);
+            alignAgendaCard();
+        }
 
         // Diagram Donat Kelengkapan Dokumen
         const documentCanvas = document.getElementById('dashboardDocumentChart');

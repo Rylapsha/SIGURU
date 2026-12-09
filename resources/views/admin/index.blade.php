@@ -526,7 +526,7 @@ $jumlahJadwalMendatang = isset($jadwalMendatang)
                 {{-- ==================================================
                     JUMLAH GURU
                 =================================================== --}}
-                <div class="card dashboard-panel">
+                <div class="card dashboard-panel" id="jumlah-guru-dashboard">
 
                     <div class="card-header border-0 pt-6">
 
@@ -896,6 +896,22 @@ $jumlahJadwalMendatang = isset($jadwalMendatang)
     .dashboard-main,
     .dashboard-agenda {
         min-width: 0;
+    }
+
+
+    .dashboard-agenda > #agenda-mendatang {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+
+    .dashboard-agenda > #agenda-mendatang > .card-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
     }
 
 
@@ -1364,6 +1380,11 @@ $jumlahJadwalMendatang = isset($jadwalMendatang)
             width: 100%;
         }
 
+
+        .dashboard-agenda > #agenda-mendatang {
+            max-height: min(75vh, 720px);
+        }
+
     }
 
 
@@ -1474,6 +1495,38 @@ $jumlahJadwalMendatang = isset($jadwalMendatang)
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        const mainColumn = document.querySelector('.dashboard-main');
+        const agendaColumn = document.querySelector('.dashboard-agenda');
+        const teacherCard = document.getElementById('jumlah-guru-dashboard');
+        const agendaCard = document.getElementById('agenda-mendatang');
+        const sideBySideLayout = window.matchMedia('(min-width: 992px)');
+
+        if (mainColumn && agendaColumn && teacherCard && agendaCard) {
+            const alignAgendaCard = function() {
+                if (!sideBySideLayout.matches) {
+                    agendaCard.style.removeProperty('height');
+                    return;
+                }
+
+                const mainHeight = mainColumn.getBoundingClientRect().height;
+                const teacherHeight = teacherCard.getBoundingClientRect().height;
+                const agendaGap = parseFloat(getComputedStyle(agendaColumn).rowGap) || 0;
+                const agendaHeight = Math.max(0, mainHeight - teacherHeight - agendaGap);
+
+                agendaCard.style.height = agendaHeight + 'px';
+            };
+
+            if ('ResizeObserver' in window) {
+                const agendaHeightObserver = new ResizeObserver(alignAgendaCard);
+                agendaHeightObserver.observe(mainColumn);
+                agendaHeightObserver.observe(teacherCard);
+            }
+
+            window.addEventListener('resize', alignAgendaCard, { passive: true });
+            window.addEventListener('load', alignAgendaCard, { once: true });
+            sideBySideLayout.addEventListener('change', alignAgendaCard);
+            alignAgendaCard();
+        }
 
 
         /* ==========================================================

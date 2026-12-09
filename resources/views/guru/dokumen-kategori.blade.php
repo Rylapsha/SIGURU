@@ -54,6 +54,7 @@
                 id="form-upload-dokumen">
 
                 @csrf
+                <input type="hidden" name="files_limit_notified" id="files-limit-notified" value="0">
 
                 <div class="row g-4 align-items-end">
                     <div class="col-12">
@@ -213,15 +214,16 @@
                                 class="btn btn-light-primary dashboard-action-btn fw-semibold px-5 py-3 fs-6 mb-0 w-100"
                                 style="min-height: 43px;">
                                 <i class="bi bi-plus-lg me-2"></i>
-                                Unggah File
+                                Unggah File (maksimal 5 PDF)
                             </label>
 
                             <input
                                 type="file"
-                                name="file"
+                                name="files[]"
                                 id="file-dokumen"
                                 accept=".pdf,application/pdf"
                                 class="d-none"
+                                multiple
                                 required>
                         </div>
                     </div>
@@ -733,6 +735,7 @@
 
         const formUpload = document.getElementById('form-upload-dokumen');
         const fileInput = document.getElementById('file-dokumen');
+        const fileLimitNoticeInput = document.getElementById('files-limit-notified');
         const kelasInput = document.getElementById('kelas');
         const semesterInput = document.getElementById('semester');
         const semesterField = document.getElementById('semester-field');
@@ -778,7 +781,7 @@
                 return mataPelajaranInput.value.trim();
             }
 
-            function validateBeforeUpload(file) {
+            function validateBeforeUpload(files) {
                 const kelas = kelasInput ? kelasInput.value : '';
                 const semester = semesterInput ? semesterInput.value : '';
                 const mataPelajaran = getMataPelajaran();
@@ -799,25 +802,56 @@
                     return 'Pilih mata pelajaran terlebih dahulu.';
                 }
 
-                if (!/\.pdf$/i.test(file.name)) {
-                    return 'File harus berformat PDF.';
+                if (!files || files.length === 0) {
+                    return 'Silakan pilih minimal satu file PDF.';
                 }
 
-                if (file.size > 50 * 1024 * 1024) {
-                    return 'Ukuran PDF maksimal 50 MB.';
+                for (const file of files) {
+                    if (!/\.pdf$/i.test(file.name)) {
+                        return file.name + ' bukan file PDF.';
+                    }
+
+                    if (file.size > 10 * 1024 * 1024) {
+                        return 'Ukuran setiap file maksimal 10 MB: ' + file.name;
+                    }
                 }
 
                 return null;
             }
 
             fileInput.addEventListener('change', async function() {
-                const file = this.files && this.files[0];
+                let files = Array.from(this.files || []);
 
-                if (!file) return;
+                if (files.length === 0) return;
 
                 uploadConfirmed = false;
 
-                const validationMessage = validateBeforeUpload(file);
+                const selectedMoreThanFive = files.length > 5;
+                if (fileLimitNoticeInput) {
+                    fileLimitNoticeInput.value = selectedMoreThanFive ? '1' : '0';
+                }
+
+                if (selectedMoreThanFive) {
+                    try {
+                        const transfer = new DataTransfer();
+                        files.slice(0, 5).forEach(function(file) {
+                            transfer.items.add(file);
+                        });
+                        this.files = transfer.files;
+                        files = Array.from(this.files || []).slice(0, 5);
+                    } catch (error) {
+                        files = files.slice(0, 5);
+                    }
+
+                    await Swal.fire({
+                        title: 'Maksimal 5 file',
+                        text: 'Anda memilih lebih dari 5 file. Lima file pertama akan diunggah dan file berikutnya akan diabaikan.',
+                        icon: 'warning',
+                        confirmButtonText: 'Mengerti'
+                    });
+                }
+
+                const validationMessage = validateBeforeUpload(files);
 
                 if (validationMessage) {
                     await Swal.fire({
@@ -839,6 +873,11 @@
                 const semester = semesterInput ? semesterInput.value : '';
                 const mataPelajaran = getMataPelajaran();
                 const jenisDokumen = getJenisDokumen();
+                const fileList = files.map(function(file) {
+                    return '<li class="text-break">' + escapeHtml(file.name) +
+                        ' <span class="text-muted">(' +
+                        (file.size / 1024 / 1024).toFixed(2) + ' MB)</span></li>';
+                }).join('');
 
                 const detailKelas = requiresKelas ?
                     '<p class="mb-2"><strong>Kelas:</strong> ' +
@@ -853,16 +892,14 @@
                     const result = await Swal.fire({
                         title: 'Konfirmasi Upload',
                         html: '<div class="text-start">' +
-                            '<p class="mb-1"><strong>Nama file:</strong></p>' +
-                            '<p class="mb-3 text-break">' + escapeHtml(file.name) + '</p>' +
+                            '<p class="mb-1"><strong>File (' + files.length + '):</strong></p>' +
+                            '<ol class="mb-3 ps-4">' + fileList + '</ol>' +
                             '<p class="mb-2"><strong>Jenis dokumen:</strong> ' +
                             escapeHtml(jenisDokumen) + '</p>' +
                             detailKelas +
                             detailSemester +
                             '<p class="mb-2"><strong>Mata pelajaran:</strong> ' +
                             escapeHtml(mataPelajaran) + '</p>' +
-                            '<p class="mb-0 text-muted">Ukuran: ' +
-                            (file.size / 1024 / 1024).toFixed(2) + ' MB</p>' +
                             '</div>',
                         icon: 'question',
                         showCancelButton: true,
@@ -877,10 +914,17 @@
                         return;
                     }
 
-                    if (!fileInput.files || fileInput.files[0] !== file) {
+                    const currentFiles = Array.from(fileInput.files || []);
+                    const selectionChanged = currentFiles.length < files.length
+                        || (!selectedMoreThanFive && currentFiles.length !== files.length)
+                        || files.some(function(file, index) {
+                            return currentFiles[index] !== file;
+                        });
+
+                    if (selectionChanged) {
                         await Swal.fire(
                             'File berubah',
-                            'Silakan pilih kembali file yang akan diunggah.',
+                            'Pilihan file berubah. Silakan pilih kembali file yang akan diunggah.',
                             'warning'
                         );
 
@@ -888,7 +932,7 @@
                         return;
                     }
 
-                    const latestError = validateBeforeUpload(file);
+                    const latestError = validateBeforeUpload(files);
 
                     if (latestError) {
                         await Swal.fire(
@@ -925,10 +969,8 @@
                     return;
                 }
 
-                const file = fileInput.files && fileInput.files[0];
-                const error = file ?
-                    validateBeforeUpload(file) :
-                    'Silakan pilih file PDF terlebih dahulu.';
+                const files = Array.from(fileInput.files || []).slice(0, 5);
+                const error = validateBeforeUpload(files);
 
                 if (error) {
                     event.preventDefault();

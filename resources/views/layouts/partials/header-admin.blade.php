@@ -1,9 +1,9 @@
 @php
-    $headerNotificationGuru = null;
+$headerNotificationGuru = null;
 
-    if (\App\Models\Admin::normalizeRole(session('admin_role')) === 'wakil_kurikulum') {
-        $headerNotificationGuru = \App\Models\Admin::find(session('admin_id'))?->guru()->first();
-    }
+if (\App\Models\Admin::normalizeRole(session('admin_role')) === 'wakil_kurikulum') {
+$headerNotificationGuru = \App\Models\Admin::find(session('admin_id'))?->guru()->first();
+}
 @endphp
 
 <!--begin::Header-->
@@ -165,7 +165,7 @@
                                     id="header-logout-button"
                                     class="menu-link px-5 border-0
                                            bg-transparent w-100 text-start">
-                                    Keluar
+                                    Logout
                                 </button>
                             </form>
                         </div>

@@ -8,7 +8,7 @@ $headerSearchEnabled = ! in_array($headerSearchValue, ['false', '0', 'off', 'no'
 @endphp
 
 @php
-    $headerUser = auth()->user();
+$headerUser = auth()->user();
 @endphp
 
 <!--begin::Header-->
@@ -163,7 +163,7 @@ $headerSearchEnabled = ! in_array($headerSearchValue, ['false', '0', 'off', 'no'
                                 <button type="button"
                                     id="header-logout-button"
                                     class="menu-link px-5 border-0 bg-transparent w-100 text-start">
-                                    Keluar
+                                    Logout
                                 </button>
                             </form>
                         </div>

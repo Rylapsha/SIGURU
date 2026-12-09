@@ -7,6 +7,7 @@ use App\Models\KomentarDokumen;
 use App\Services\FileCompressionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
@@ -121,6 +122,14 @@ class DokumenController extends Controller
      */
     public function store(Request $request, string $jenis)
     {
+        $selectedFiles = $request->files->get('files', []);
+        $selectedFiles = is_array($selectedFiles)
+            ? $selectedFiles
+            : ($selectedFiles ? [$selectedFiles] : []);
+        $ignoredFiles = count($selectedFiles) > 5;
+        $limitAlertShown = $request->boolean('files_limit_notified');
+        $request->files->set('files', array_slice($selectedFiles, 0, 5));
+
         $jenisLabel = match ($jenis) {
             'prota-prosem' => $request->validate([
                 'jenis_program' => ['required', Rule::in(['PROTA', 'PROSEM'])],
@@ -141,7 +150,13 @@ class DokumenController extends Controller
         $mataPelajaranGuru = $this->mataPelajaranGuru();
 
         $validated = $request->validate([
-            'file' => [
+            'files' => [
+                'required',
+                'array',
+                'min:1',
+                'max:5',
+            ],
+            'files.*' => [
                 'required',
                 'file',
                 'mimes:pdf',
@@ -175,10 +190,12 @@ class DokumenController extends Controller
                 },
             ],
         ], [
-            'file.required' => 'Silakan pilih file PDF.',
-            'file.file' => 'File tidak valid.',
-            'file.mimes' => 'File harus berformat PDF.',
-            'file.max' => 'Ukuran file maksimal 10 MB.',
+            'files.required' => 'Silakan pilih minimal satu file PDF.',
+            'files.min' => 'Silakan pilih minimal satu file PDF.',
+            'files.*.required' => 'Silakan pilih file PDF.',
+            'files.*.file' => 'Salah satu file tidak valid.',
+            'files.*.mimes' => 'Semua file harus berformat PDF.',
+            'files.*.max' => 'Ukuran setiap file maksimal 10 MB.',
             'kelas.required' => 'Pilih kelas dokumen terlebih dahulu.',
             'kelas.in' => 'Kelas dokumen tidak valid.',
             'mata_pelajaran.required' =>
@@ -193,50 +210,69 @@ class DokumenController extends Controller
             'tahun_ajaran.regex' => 'Format tahun ajaran harus seperti 2026/2027.',
         ]);
 
-        $file = $request->file('file');
-        $storedFile = $this->fileCompression->storePdf($file, 'dokumen');
-        $path = $storedFile['path'];
+        $filesToSave = [];
 
-        if (!$path) {
-            return back()
-                ->withInput()
-                ->withErrors([
-                    'file' => $storedFile['notice']
-                        ?? 'File gagal disimpan. Silakan coba kembali.',
-                ]);
+        foreach ($validated['files'] as $file) {
+            $storedFile = $this->fileCompression->storePdf($file, 'dokumen');
+            $path = $storedFile['path'];
+
+            if (!$path) {
+                Storage::disk('public')->delete(array_column($filesToSave, 'path'));
+
+                return back()
+                    ->withInput()
+                    ->withErrors([
+                        'files' => $storedFile['notice']
+                            ?? 'File gagal disimpan. Silakan coba kembali.',
+                    ]);
+            }
+
+            $filesToSave[] = [
+                'file' => $file,
+                'path' => $path,
+            ];
         }
 
         try {
-            Dokumen::create([
-                'guru_id' => Auth::id(),
-                'jenis_dokumen' => $jenisLabel,
-                'kelas' => $isKelasRequired
-                    ? $validated['kelas']
-                    : null,
-                'mata_pelajaran' => $validated['mata_pelajaran'],
-                'semester' => $isSemesterRequired
-                    ? $validated['semester']
-                    : null,
-                'tahun_ajaran' => $validated['tahun_ajaran'],
-                'nama_file' => $file->getClientOriginalName(),
-                'file_path' => $path,
-            ]);
+            DB::transaction(function () use ($filesToSave, $validated, $jenisLabel, $isKelasRequired, $isSemesterRequired): void {
+                foreach ($filesToSave as $upload) {
+                    Dokumen::create([
+                        'guru_id' => Auth::id(),
+                        'jenis_dokumen' => $jenisLabel,
+                        'kelas' => $isKelasRequired
+                            ? $validated['kelas']
+                            : null,
+                        'mata_pelajaran' => $validated['mata_pelajaran'],
+                        'semester' => $isSemesterRequired
+                            ? $validated['semester']
+                            : null,
+                        'tahun_ajaran' => $validated['tahun_ajaran'],
+                        'nama_file' => $upload['file']->getClientOriginalName(),
+                        'file_path' => $upload['path'],
+                    ]);
+                }
+            });
         } catch (\Throwable $e) {
-            Storage::disk('public')->delete($path);
+            Storage::disk('public')->delete(array_column($filesToSave, 'path'));
 
             report($e);
 
             return back()
                 ->withInput()
                 ->withErrors([
-                    'file' =>
-                        'Dokumen gagal disimpan ke database. Silakan coba kembali.',
+                    'files' => 'Dokumen gagal disimpan ke database. Silakan coba kembali.',
                 ]);
         }
 
-        return redirect()
+        $redirect = redirect()
             ->route('dokumen.kategori', ['jenis' => $jenis])
-            ->with('success', $jenisLabel . ' berhasil di-upload.');
+            ->with('success', count($filesToSave).' file '.$jenisLabel.' berhasil diunggah.');
+
+        if ($ignoredFiles && !$limitAlertShown) {
+            $redirect->with('warning', 'Maksimal 5 file yang dapat diunggah. Lima file pertama diproses; file berikutnya diabaikan.');
+        }
+
+        return $redirect;
     }
 
     /**

@@ -2,6 +2,7 @@
     (function() {
         const successMessage = @json(session('success'));
         const errorMessage = @json(session('error'));
+        const warningMessage = @json(session('warning'));
         const validationErrors = @json($errors->all());
 
         function shortSuccessMessage(message) {
@@ -22,10 +23,30 @@
                 return;
             }
 
+            if (successMessage && warningMessage) {
+                window.Swal.fire({
+                    icon: 'warning',
+                    title: 'Upload selesai dengan batas file',
+                    text: successMessage + ' ' + warningMessage,
+                    confirmButtonText: 'OK'
+                });
+                return;
+            }
+
             if (successMessage) {
                 window.Swal.fire({
                     icon: 'success',
                     title: shortSuccessMessage(successMessage),
+                    confirmButtonText: 'OK'
+                });
+                return;
+            }
+
+            if (warningMessage) {
+                window.Swal.fire({
+                    icon: 'warning',
+                    title: 'Perhatian',
+                    text: warningMessage,
                     confirmButtonText: 'OK'
                 });
                 return;

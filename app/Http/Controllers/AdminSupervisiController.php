@@ -417,32 +417,22 @@ class AdminSupervisiController extends Controller
 
         $this->pastikanWakilBukanGuruYangDisupervisi($supervisi);
 
-        $admin = Admin::find(session('admin_id'));
-        $role = Admin::normalizeRole($admin?->role ?? session('admin_role'));
-        $isWakilKurikulum = $role === 'wakil_kurikulum';
-        $guruAdminId = $isWakilKurikulum ? $admin?->guru()->value('id') : null;
-        $canRate = ! $isWakilKurikulum
-            || ($guruAdminId !== null && (int) $supervisi->guru_id !== (int) $guruAdminId);
-
         $rules = [
             'tindak_lanjut' => ['nullable', 'string', 'max:10000'],
             'feedback_admin' => ['nullable', 'string', 'max:10000'],
-        ];
-
-        if ($canRate) {
-            $rules['skor'] = [
+            'skor' => [
                 'nullable',
                 'integer',
                 Rule::in(range(0, 100)),
-            ];
-        }
+            ],
+        ];
 
         $data = $request->validate($rules, [
             'skor.in' => 'Nilai supervisi harus berada pada rentang 0–100.',
             'skor.integer' => 'Nilai supervisi harus berupa bilangan bulat.',
         ]);
 
-        $skorDiubah = $canRate && isset($data['skor']);
+        $skorDiubah = isset($data['skor']);
         $skorBaru = $skorDiubah ? $data['skor'] : $supervisi->skor;
         $feedbackBaru = array_key_exists('feedback_admin', $data)
             ? $data['feedback_admin']
@@ -477,10 +467,6 @@ class AdminSupervisiController extends Controller
         if ($supervisi->guru_id && ($scoreChanged || $feedbackChanged || $followUpChanged)) {
             $detail = [];
 
-            if ($scoreChanged && $skorBaru !== null) {
-                $detail[] = 'nilai '.$skorBaru.' ('.$predikat.')';
-            }
-
             if ($feedbackChanged && trim((string) ($feedbackBaru ?? '')) !== '') {
                 $detail[] = 'feedback';
             }
@@ -490,10 +476,16 @@ class AdminSupervisiController extends Controller
             }
 
             if ($detail !== []) {
+                $pesan = Admin::currentRoleLabel().' memperbarui '.implode(', ', $detail).' pada supervisi '.($supervisi->mata_pelajaran ?: '').'.';
+            } else {
+                $pesan = 'Hasil supervisi '.($supervisi->mata_pelajaran ?: '').' telah diperbarui.';
+            }
+
+            if ($scoreChanged || $detail !== []) {
                 Guru::find($supervisi->guru_id)?->notify(new GuruActivityNotification(
                     'supervisi_penilaian',
-                    'Penilaian supervisi diperbarui',
-                    Admin::currentRoleLabel().' memperbarui '.implode(', ', $detail).' pada supervisi '.($supervisi->mata_pelajaran ?: '').'.',
+                    'Hasil supervisi diperbarui',
+                    $pesan,
                     'supervisi'
                 ));
             }
