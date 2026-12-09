@@ -13,6 +13,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DokumenController;
 use App\Http\Controllers\GuruProfileController;
+use App\Http\Controllers\GuruNotificationController;
 use App\Http\Controllers\SupervisiController;
 use Illuminate\Support\Facades\Route;
 
@@ -63,6 +64,13 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
     ->name('dashboard');
 
 Route::middleware('teacher')->group(function () {
+
+    Route::get('/notifikasi/{notification}', [GuruNotificationController::class, 'open'])
+        ->whereUuid('notification')
+        ->name('notifikasi.open');
+
+    Route::post('/notifikasi/baca-semua', [GuruNotificationController::class, 'markAllRead'])
+        ->name('notifikasi.read-all');
 
     // Profil Guru
     Route::get('/profil', [GuruProfileController::class, 'index'])

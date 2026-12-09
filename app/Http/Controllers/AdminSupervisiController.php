@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\MataPelajaran;
+use App\Models\Admin;
+use App\Models\Guru;
+use App\Notifications\GuruActivityNotification;
 use App\Services\FileCompressionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -24,16 +27,54 @@ class AdminSupervisiController extends Controller
         return null;
     }
 
+    private function guruYangDapatDisupervisi(?Admin $admin): \Illuminate\Support\Collection
+    {
+        if (! $admin) {
+            return collect();
+        }
+
+        $role = Admin::normalizeRole($admin->role);
+        $query = DB::table('gurus')->select('id', 'nama_lengkap', 'mata_pelajaran');
+
+        if (! in_array($role, ['kepala_sekolah', 'wakil_kurikulum'], true)) {
+            return collect();
+        }
+
+        $guruAdminId = $admin->guru()->value('id');
+
+        if ($guruAdminId) {
+            $query->where('id', '<>', $guruAdminId);
+        }
+
+        return $query->orderBy('nama_lengkap')->get();
+    }
+
+    private function pastikanWakilBukanGuruYangDisupervisi(object $supervisi): void
+    {
+        $admin = Admin::find(session('admin_id'));
+        $role = Admin::normalizeRole($admin?->role ?? session('admin_role'));
+
+        if ($role !== 'wakil_kurikulum') {
+            return;
+        }
+
+        $guruWakilId = $admin?->guru()->value('id');
+
+        abort_unless(
+            $guruWakilId !== null && (int) $supervisi->guru_id !== (int) $guruWakilId,
+            403,
+            'Wakil Kepala Sekolah Bidang Kurikulum tidak dapat mengubah feedback supervisi dirinya sendiri.'
+        );
+    }
+
     public function create()
     {
         if (!session()->has('admin_id')) {
             return redirect()->route('login');
         }
 
-        $guru = DB::table('gurus')
-            ->select('id', 'nama_lengkap', 'mata_pelajaran')
-            ->orderBy('nama_lengkap')
-            ->get();
+        $admin = Admin::find(session('admin_id'));
+        $guru = $this->guruYangDapatDisupervisi($admin);
 
         $mataPelajaran = MataPelajaran::query()
             ->orderBy('nama')
@@ -121,8 +162,20 @@ class AdminSupervisiController extends Controller
             return redirect()->route('login');
         }
 
+        $admin = Admin::find(session('admin_id'));
+        $guruYangDapatDisupervisi = $this->guruYangDapatDisupervisi($admin);
+        $guruYangDapatDisupervisiIds = $guruYangDapatDisupervisi
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
         $data = $request->validate([
-            'guru_id' => ['required', 'exists:gurus,id'],
+            'guru_id' => [
+                'required',
+                'integer',
+                'exists:gurus,id',
+                Rule::in($guruYangDapatDisupervisiIds),
+            ],
             'nama_supervisor' => ['required', 'string', 'max:255'],
             'tanggal' => ['required', 'date'],
             'jam' => ['required', 'date_format:H:i'],
@@ -136,6 +189,7 @@ class AdminSupervisiController extends Controller
                 'max:51200',
             ],
         ], [
+            'guru_id.in' => 'Guru yang dipilih tidak dapat dijadwalkan untuk supervisi oleh jabatan Anda.',
             'surat_pemberitahuan.required' => 'Wajib unggah surat pemberitahuan dalam format PDF.',
             'surat_pemberitahuan.file' => 'File surat pemberitahuan tidak valid.',
             'surat_pemberitahuan.mimes' => 'Format surat pemberitahuan harus PDF.',
@@ -186,7 +240,7 @@ class AdminSupervisiController extends Controller
         $data['updated_at'] = now();
 
         try {
-            DB::table('supervisis')->insert($data);
+            $supervisiId = DB::table('supervisis')->insertGetId($data);
         } catch (\Throwable $e) {
             if (\Illuminate\Support\Facades\Storage::disk('public')->exists($suratPath)) {
                 \Illuminate\Support\Facades\Storage::disk('public')->delete($suratPath);
@@ -200,6 +254,13 @@ class AdminSupervisiController extends Controller
                     'surat_pemberitahuan' => 'Jadwal supervisi gagal disimpan. Silakan coba kembali.',
                 ]);
         }
+
+        Guru::find($data['guru_id'])?->notify(new GuruActivityNotification(
+            'supervisi_jadwal',
+            'Jadwal supervisi baru',
+            'Jadwal supervisi baru telah ditambahkan.',
+            'supervisi'
+        ));
 
         $message = 'Jadwal supervisi berhasil ditambahkan.';
 
@@ -229,15 +290,32 @@ class AdminSupervisiController extends Controller
             ],
         ]);
 
-        $updated = DB::table('supervisis')
+        $supervisi = DB::table('supervisis')->where('id', $id)->first();
+
+        if (!$supervisi) {
+            abort(404);
+        }
+
+        DB::table('supervisis')
             ->where('id', $id)
             ->update([
                 'status' => $data['status'],
                 'updated_at' => now(),
             ]);
 
-        if (!$updated && !DB::table('supervisis')->where('id', $id)->exists()) {
-            abort(404);
+        if ($supervisi->status !== $data['status'] && $supervisi->guru_id) {
+            $statusLabel = [
+                'terjadwal' => 'terjadwal',
+                'selesai' => 'selesai',
+                'dibatalkan' => 'dibatalkan',
+            ][$data['status']];
+
+            Guru::find($supervisi->guru_id)?->notify(new GuruActivityNotification(
+                'supervisi_status',
+                'Status supervisi diperbarui',
+                'Status supervisi '.($supervisi->mata_pelajaran ?: '').' berubah menjadi '.$statusLabel.'.',
+                'supervisi'
+            ));
         }
 
         return redirect()
@@ -255,11 +333,13 @@ class AdminSupervisiController extends Controller
             'komentar_admin' => ['nullable', 'string', 'max:10000'],
         ]);
 
-        $exists = DB::table('supervisis')->where('id', $id)->exists();
+        $supervisi = DB::table('supervisis')->where('id', $id)->first();
 
-        if (!$exists) {
+        if (!$supervisi) {
             abort(404);
         }
+
+        $this->pastikanWakilBukanGuruYangDisupervisi($supervisi);
 
         DB::table('supervisis')
             ->where('id', $id)
@@ -268,9 +348,19 @@ class AdminSupervisiController extends Controller
                 'updated_at' => now(),
             ]);
 
+        $komentarBaru = trim((string) ($data['komentar_admin'] ?? ''));
+        if ($supervisi->guru_id && $komentarBaru !== '' && $komentarBaru !== trim((string) ($supervisi->komentar_admin ?? ''))) {
+            Guru::find($supervisi->guru_id)?->notify(new GuruActivityNotification(
+                'supervisi_komentar',
+                'Komentar supervisi baru',
+                Admin::currentRoleLabel().' memberi komentar pada supervisi '.($supervisi->mata_pelajaran ?: '').'.',
+                'supervisi'
+            ));
+        }
+
         return redirect()
             ->route('admin.supervisi.index')
-            ->with('success', 'Komentar admin berhasil disimpan.');
+            ->with('success', 'Komentar berhasil disimpan.');
     }
 
     public function updateHasil(Request $request, $id)
@@ -283,11 +373,13 @@ class AdminSupervisiController extends Controller
             'tindak_lanjut' => ['nullable', 'string', 'max:10000'],
         ]);
 
-        $exists = DB::table('supervisis')->where('id', $id)->exists();
+        $supervisi = DB::table('supervisis')->where('id', $id)->first();
 
-        if (!$exists) {
+        if (!$supervisi) {
             abort(404);
         }
+
+        $this->pastikanWakilBukanGuruYangDisupervisi($supervisi);
 
         DB::table('supervisis')
             ->where('id', $id)
@@ -295,6 +387,16 @@ class AdminSupervisiController extends Controller
                 'tindak_lanjut' => $data['tindak_lanjut'],
                 'updated_at' => now(),
             ]);
+
+        $tindakLanjutBaru = trim((string) ($data['tindak_lanjut'] ?? ''));
+        if ($supervisi->guru_id && $tindakLanjutBaru !== '' && $tindakLanjutBaru !== trim((string) ($supervisi->tindak_lanjut ?? ''))) {
+            Guru::find($supervisi->guru_id)?->notify(new GuruActivityNotification(
+                'supervisi_tindak_lanjut',
+                'Tindak lanjut supervisi diperbarui',
+                Admin::currentRoleLabel().' memperbarui catatan tindak lanjut supervisi '.($supervisi->mata_pelajaran ?: '').'.',
+                'supervisi'
+            ));
+        }
 
         return redirect()
             ->route('admin.supervisi.index')
@@ -307,43 +409,95 @@ class AdminSupervisiController extends Controller
             return redirect()->route('login');
         }
 
-        $data = $request->validate([
+        $supervisi = DB::table('supervisis')->where('id', $id)->first();
+
+        if (!$supervisi) {
+            abort(404);
+        }
+
+        $this->pastikanWakilBukanGuruYangDisupervisi($supervisi);
+
+        $admin = Admin::find(session('admin_id'));
+        $role = Admin::normalizeRole($admin?->role ?? session('admin_role'));
+        $isWakilKurikulum = $role === 'wakil_kurikulum';
+        $guruAdminId = $isWakilKurikulum ? $admin?->guru()->value('id') : null;
+        $canRate = ! $isWakilKurikulum
+            || ($guruAdminId !== null && (int) $supervisi->guru_id !== (int) $guruAdminId);
+
+        $rules = [
             'tindak_lanjut' => ['nullable', 'string', 'max:10000'],
-            'skor' => [
+            'feedback_admin' => ['nullable', 'string', 'max:10000'],
+        ];
+
+        if ($canRate) {
+            $rules['skor'] = [
                 'nullable',
                 'integer',
                 Rule::in(range(0, 100)),
-            ],
-            'feedback_admin' => ['nullable', 'string', 'max:10000'],
-        ], [
+            ];
+        }
+
+        $data = $request->validate($rules, [
             'skor.in' => 'Nilai supervisi harus berada pada rentang 0–100.',
             'skor.integer' => 'Nilai supervisi harus berupa bilangan bulat.',
         ]);
 
-        $exists = DB::table('supervisis')->where('id', $id)->exists();
+        $skorDiubah = $canRate && isset($data['skor']);
+        $skorBaru = $skorDiubah ? $data['skor'] : $supervisi->skor;
+        $feedbackBaru = array_key_exists('feedback_admin', $data)
+            ? $data['feedback_admin']
+            : $supervisi->feedback_admin;
+        $tindakLanjutBaru = array_key_exists('tindak_lanjut', $data)
+            ? $data['tindak_lanjut']
+            : $supervisi->tindak_lanjut;
 
-        if (!$exists) {
-            abort(404);
-        }
-
-        $predikat = match (true) {
-            !isset($data['skor']) => null,
-            $data['skor'] <= 60 => 'Sangat Kurang',
-            $data['skor'] <= 70 => 'Kurang',
-            $data['skor'] <= 80 => 'Cukup',
-            $data['skor'] <= 90 => 'Baik',
-            default => 'Sangat Baik',
-        };
+        $predikat = $skorDiubah
+            ? match (true) {
+                (int) $skorBaru <= 60 => 'Sangat Kurang',
+                (int) $skorBaru <= 70 => 'Kurang',
+                (int) $skorBaru <= 80 => 'Cukup',
+                (int) $skorBaru <= 90 => 'Baik',
+                default => 'Sangat Baik',
+            }
+            : $supervisi->predikat;
 
         DB::table('supervisis')
             ->where('id', $id)
             ->update([
-                'tindak_lanjut' => $data['tindak_lanjut'] ?? null,
-                'skor' => $data['skor'] ?? null,
+                'tindak_lanjut' => $tindakLanjutBaru,
+                'skor' => $skorBaru,
                 'predikat' => $predikat,
-                'feedback_admin' => $data['feedback_admin'] ?? null,
+                'feedback_admin' => $feedbackBaru,
                 'updated_at' => now(),
             ]);
+
+        $scoreChanged = (string) ($supervisi->skor ?? '') !== (string) ($skorBaru ?? '');
+        $feedbackChanged = trim((string) ($supervisi->feedback_admin ?? '')) !== trim((string) ($feedbackBaru ?? ''));
+        $followUpChanged = trim((string) ($supervisi->tindak_lanjut ?? '')) !== trim((string) ($tindakLanjutBaru ?? ''));
+        if ($supervisi->guru_id && ($scoreChanged || $feedbackChanged || $followUpChanged)) {
+            $detail = [];
+
+            if ($scoreChanged && $skorBaru !== null) {
+                $detail[] = 'nilai '.$skorBaru.' ('.$predikat.')';
+            }
+
+            if ($feedbackChanged && trim((string) ($feedbackBaru ?? '')) !== '') {
+                $detail[] = 'feedback';
+            }
+
+            if ($followUpChanged && trim((string) ($tindakLanjutBaru ?? '')) !== '') {
+                $detail[] = 'catatan tindak lanjut';
+            }
+
+            if ($detail !== []) {
+                Guru::find($supervisi->guru_id)?->notify(new GuruActivityNotification(
+                    'supervisi_penilaian',
+                    'Penilaian supervisi diperbarui',
+                    Admin::currentRoleLabel().' memperbarui '.implode(', ', $detail).' pada supervisi '.($supervisi->mata_pelajaran ?: '').'.',
+                    'supervisi'
+                ));
+            }
+        }
 
         return redirect()
             ->route('admin.supervisi.index')
@@ -416,6 +570,13 @@ class AdminSupervisiController extends Controller
             'Feedback hanya tersedia untuk supervisi yang telah selesai.'
         );
 
-        return view('admin.supervisi.feedback', compact('item'));
+        $admin = Admin::find(session('admin_id'));
+        $role = Admin::normalizeRole($admin?->role ?? session('admin_role'));
+        $isWakilKurikulum = $role === 'wakil_kurikulum';
+        $guruAdminId = $isWakilKurikulum ? $admin?->guru()->value('id') : null;
+        $canRate = ! $isWakilKurikulum
+            || ($guruAdminId !== null && (int) $item->guru_id !== (int) $guruAdminId);
+
+        return view('admin.supervisi.feedback', compact('item', 'isWakilKurikulum', 'canRate'));
     }
 }

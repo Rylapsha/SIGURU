@@ -1,3 +1,11 @@
+@php
+    $headerNotificationGuru = null;
+
+    if (\App\Models\Admin::normalizeRole(session('admin_role')) === 'wakil_kurikulum') {
+        $headerNotificationGuru = \App\Models\Admin::find(session('admin_id'))?->guru()->first();
+    }
+@endphp
+
 <!--begin::Header-->
 <div id="kt_header" class="header align-items-stretch mb-0">
 
@@ -88,6 +96,8 @@
                     </button>
                 </div>
 
+                @include('layouts.partials.guru-notifications-menu', ['notificationRecipient' => $headerNotificationGuru])
+
                 {{-- Menu profil admin --}}
                 <div class="d-flex align-items-center ms-1 ms-lg-3"
                     id="kt_header_user_menu_toggle">
@@ -97,12 +107,12 @@
                         data-kt-menu-trigger="click"
                         data-kt-menu-attach="parent"
                         data-kt-menu-placement="bottom-end"
-                        aria-label="Menu profil admin">
+                        aria-label="Menu profil">
 
                         @if (session('admin_foto'))
                         <img
                             src="{{ route('admin.profil.foto.show') }}"
-                            alt="Foto profil admin"
+                            alt="Foto profil"
                             class="rounded-circle"
                             style="width: 40px; height: 40px; object-fit: cover;">
                         @else
@@ -122,11 +132,11 @@
                             <div class="menu-content d-flex flex-column px-5 py-3">
 
                                 <span class="fw-bolder fs-5">
-                                    {{ session('admin_display_name', 'Admin') }}
+                                    {{ session('admin_display_name', 'Pengelola Sekolah') }}
                                 </span>
 
                                 <span class="text-muted fs-7 mt-1">
-                                    Administrator
+                                    {{ session('admin_role_label', \App\Models\Admin::roleLabelFor(session('admin_role'))) }}
                                 </span>
                             </div>
                         </div>

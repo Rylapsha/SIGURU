@@ -69,7 +69,7 @@
                 <div class="d-flex align-items-center gap-2 mb-2">
                     <i class="bi bi-person-circle fs-3 text-primary"></i>
                     <div>
-                        <div class="fw-semibold text-gray-800">Admin</div>
+                        <div class="fw-semibold text-gray-800">{{ $komentar->admin?->role_label ?? 'Pihak sekolah' }}</div>
                         <small class="text-muted">{{ $komentar->created_at->format('d/m/Y H:i') }}</small>
                     </div>
                 </div>

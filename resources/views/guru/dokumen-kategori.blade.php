@@ -199,7 +199,7 @@
                         @if (count($mataPelajaranList) > 1)
 
                         @elseif (count($mataPelajaranList) === 0)
-                        <div class="form-text text-danger">Minta admin mengisi mata pelajaran yang Anda ampu sebelum mengunggah dokumen.</div>
+                        <div class="form-text text-danger">Hubungi pihak sekolah untuk mengisi mata pelajaran yang Anda ampu sebelum mengunggah dokumen.</div>
                         @endif
                         @error('mata_pelajaran')
                         <div class="text-danger fs-7 mt-2">{{ $message }}</div>
@@ -517,7 +517,7 @@
 
                                     <div>
                                         <div class="fw-semibold text-gray-800">
-                                            Admin
+                                            {{ $komentar->admin?->role_label ?? 'Pihak sekolah' }}
                                         </div>
 
                                         <small class="text-muted">
@@ -679,7 +679,7 @@
 
                                 <div>
                                     <div class="fw-semibold text-gray-800">
-                                        Admin
+                                        {{ $komentar->admin?->role_label ?? 'Pihak sekolah' }}
                                     </div>
 
                                     <small class="text-muted">

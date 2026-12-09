@@ -765,14 +765,14 @@ License: For each use you must have a valid license purchased only from above li
     <div class="d-flex flex-column flex-root">
         <!--begin::Page-->
         <div class="page d-flex flex-row flex-column-fluid">
-            @if (session('admin_id') && session('admin_role') === 'kurikulum')
+            @if (session('admin_id') && \App\Models\Admin::normalizeRole(session('admin_role')) === 'wakil_kurikulum')
             @include('layouts.partials.aside-admin')
             @else
             @include('layouts.partials.aside')
             @endif
             <!--begin::Wrapper-->
             <div class="wrapper d-flex flex-column flex-row-fluid" id="kt_wrapper">
-                @if (session('admin_id') && session('admin_role') === 'kurikulum')
+                @if (session('admin_id') && \App\Models\Admin::normalizeRole(session('admin_role')) === 'wakil_kurikulum')
                 @include('layouts.partials.header-admin')
                 @else
                 @include('layouts.partials.header')
@@ -854,7 +854,7 @@ License: For each use you must have a valid license purchased only from above li
                     Swal.fire({
                         title: 'Yakin ingin logout?',
                         text: isAdminLogout
-                            ? 'Kamu akan keluar dari sesi admin.'
+                            ? 'Kamu akan keluar dari sesi pengelola sekolah.'
                             : 'Kamu akan keluar dari sesi saat ini.',
                         icon: 'warning',
                         showCancelButton: true,

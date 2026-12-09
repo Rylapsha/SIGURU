@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Dokumen;
+use App\Models\Admin;
 use App\Models\Guru;
 use App\Models\KomentarDokumen;
 use App\Models\MataPelajaran;
+use App\Notifications\GuruActivityNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -43,7 +45,7 @@ class AdminGuruController extends Controller
         abort_unless(
             session()->has('admin_id'),
             403,
-            'Akses admin diperlukan.'
+            'Akses pengelola sekolah diperlukan.'
         );
     }
 
@@ -258,7 +260,17 @@ class AdminGuruController extends Controller
             'mata_pelajaran' => $mataPelajaran,
         ]);
 
+        $dataBerubah = $guru->isDirty();
         $guru->save();
+
+        if ($dataBerubah) {
+            $guru->notify(new GuruActivityNotification(
+                'profil_diperbarui',
+                'Data profil diperbarui',
+                Admin::currentRoleLabel().' memperbarui informasi profil Anda.',
+                'profil'
+            ));
+        }
 
         return redirect()
             ->route('admin.guru.index')
@@ -315,6 +327,7 @@ class AdminGuruController extends Controller
             'dokumen_id',
             $semuaDokumen->pluck('id')
         )
+            ->with('admin')
             ->latest()
             ->get()
             ->groupBy('dokumen_id');

@@ -24,7 +24,7 @@ class AdminSeeder extends Seeder
                 'legacy_username' => 'kurikulum',
                 'nama_lengkap' => 'RAHMI NUR SALAMAH, S.Pd.Fis.',
                 'nip' => '198504162024212019',
-                'role' => 'kurikulum',
+                'role' => 'wakil_kurikulum',
                 'initial_password' => 'kurikulum123',
             ],
         ];

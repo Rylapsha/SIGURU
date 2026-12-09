@@ -92,6 +92,6 @@ class AdminMataPelajaranController extends Controller
 
     private function pastikanAdmin(): void
     {
-        abort_unless(session()->has('admin_id'), 403, 'Akses admin diperlukan.');
+        abort_unless(session()->has('admin_id'), 403, 'Akses pengelola sekolah diperlukan.');
     }
 }

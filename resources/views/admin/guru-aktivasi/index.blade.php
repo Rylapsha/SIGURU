@@ -44,7 +44,7 @@
                             <option value="" @selected($status === '')>Semua status</option>
                             <option value="belum_aktif" @selected($status === 'belum_aktif')>Belum diaktivasi</option>
                             <option value="aktif" @selected($status === 'aktif')>Sudah diaktivasi</option>
-                            <option value="admin" @selected($status === 'admin')>Akun Admin</option>
+                            <option value="admin" @selected($status === 'admin')>Pejabat Sekolah</option>
                         </select>
 
                         <div class="d-flex gap-2">
@@ -89,7 +89,7 @@
                         <td>{{ $guru->nip }}</td>
                         <td>
                             @if ($adminRole)
-                            <span class="badge badge-light-primary">Akun Admin</span>
+                            <span class="badge badge-light-primary">{{ \App\Models\Admin::roleLabelFor($adminRole) }}</span>
                             @elseif ($guru->is_active)
                             <span class="badge badge-light-success">Sudah diaktivasi</span>
                             @else

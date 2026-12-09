@@ -168,9 +168,9 @@ class GuruActivationTest extends TestCase
             ->assertSee('Sudah dibuat');
     }
 
-    public function test_kurikulum_admin_creates_a_teacher_account_that_must_be_activated(): void
+    public function test_wakil_kepala_sekolah_creates_a_teacher_account_that_must_be_activated(): void
     {
-        $admin = $this->makeAdmin('kurikulum');
+        $admin = $this->makeAdmin('wakil_kurikulum');
 
         $this->withSession($this->adminSession($admin))
             ->post(route('admin.guru.store'), [
@@ -369,14 +369,14 @@ class GuruActivationTest extends TestCase
             'username' => $guru->nip,
             'nip' => $guru->nip,
             'nama_lengkap' => 'Rahmi Nur Salamah',
-            'role' => 'kurikulum',
+            'role' => 'wakil_kurikulum',
             'password' => Hash::make('admin-password'),
         ]);
 
         $this->withSession($this->adminSession($admin))
             ->get(route('admin.aktivasi-guru.index'))
             ->assertOk()
-            ->assertSee('badge-light-primary">Akun Admin', false);
+            ->assertSee('badge-light-primary">Wakil Kepala Sekolah Bidang Kurikulum', false);
 
         $this->post(route('admin.aktivasi-guru.deactivate', $guru))
             ->assertNotFound();

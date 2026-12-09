@@ -24,7 +24,7 @@ class AdministratorRolesAuthenticationTest extends TestCase
             ],
             [
                 'username' => '198504162024212019',
-                'role' => 'kurikulum',
+                'role' => 'wakil_kurikulum',
                 'name' => 'RAHMI NUR SALAMAH, S.Pd.Fis.',
             ],
         ] as $account) {
@@ -100,7 +100,7 @@ class AdministratorRolesAuthenticationTest extends TestCase
             'username' => '198504162024212019',
             'nip' => '198504162024212019',
             'nama_lengkap' => 'RAHMI NUR SALAMAH, S.Pd.Fis.',
-            'role' => 'kurikulum',
+            'role' => 'wakil_kurikulum',
         ]);
         $this->assertTrue(Hash::check(
             'admin123',
@@ -124,7 +124,7 @@ class AdministratorRolesAuthenticationTest extends TestCase
         ]);
         Admin::create([
             'username' => 'kurikulum',
-            'role' => 'kurikulum',
+            'role' => 'wakil_kurikulum',
             'password' => $kurikulumPassword,
         ]);
 

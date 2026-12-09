@@ -42,7 +42,7 @@
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">Peran</label>
-                        <div class="form-control bg-light">Administrator</div>
+                        <div class="form-control bg-light">{{ $admin->role_label }}</div>
                     </div>
                 </div>
 

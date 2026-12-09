@@ -9,8 +9,27 @@ class Admin extends Model
 {
     public const ROLES = [
         'kepala_sekolah',
-        'kurikulum',
+        'wakil_kurikulum',
     ];
+
+    public static function normalizeRole(?string $role): ?string
+    {
+        return $role === 'kurikulum' ? 'wakil_kurikulum' : $role;
+    }
+
+    public static function roleLabelFor(?string $role): string
+    {
+        return match (self::normalizeRole($role)) {
+            'kepala_sekolah' => 'Kepala Sekolah',
+            'wakil_kurikulum' => 'Wakil Kepala Sekolah Bidang Kurikulum',
+            default => 'Pengelola Sekolah',
+        };
+    }
+
+    public static function currentRoleLabel(): string
+    {
+        return self::roleLabelFor(session('admin_role'));
+    }
 
     protected $table = 'admins';
 
@@ -37,6 +56,11 @@ class Admin extends Model
         ];
     }
 
+    public function getRoleLabelAttribute(): string
+    {
+        return self::roleLabelFor($this->role);
+    }
+
     public function guru(): HasOne
     {
         return $this->hasOne(Guru::class, 'nip', 'nip');
@@ -47,12 +71,12 @@ class Admin extends Model
         $nama = trim((string) $this->nama_lengkap);
 
         if ($nama === '') {
-            return 'Admin';
+            return $this->role_label;
         }
 
         $nama = preg_split('/\s*[,;]\s*/u', $nama, 2)[0] ?? $nama;
         $nama = preg_replace('/^(?:(?:Hj|H|Drs|Dra|Dr|Prof|Ir)\.?\s+)/iu', '', $nama) ?? $nama;
 
-        return trim($nama) !== '' ? trim($nama) : 'Admin';
+        return trim($nama) !== '' ? trim($nama) : $this->role_label;
     }
 }

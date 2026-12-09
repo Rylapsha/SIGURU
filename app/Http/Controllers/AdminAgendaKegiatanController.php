@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\AgendaKegiatan;
+use App\Models\Guru;
+use App\Notifications\GuruActivityNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -81,7 +83,7 @@ class AdminAgendaKegiatanController extends Controller
                 ->withInput();
         }
 
-        AgendaKegiatan::create([
+        $agendaKegiatan = AgendaKegiatan::create([
             'judul' => trim($request->judul),
             'tanggal' => $request->tanggal,
             'jam' => $request->jam ?: null,
@@ -89,6 +91,17 @@ class AdminAgendaKegiatanController extends Controller
             'keterangan' => $request->keterangan ? trim($request->keterangan) : null,
             'status' => trim($request->status ?: 'terjadwal'),
         ]);
+
+        $detailAgenda = 'Agenda kegiatan baru: "'.$agendaKegiatan->judul.'"';
+
+        Guru::query()->each(function (Guru $guru) use ($detailAgenda): void {
+            $guru->notify(new GuruActivityNotification(
+                'agenda_kegiatan',
+                'Agenda kegiatan baru',
+                $detailAgenda.'.',
+                'agenda'
+            ));
+        });
 
         return redirect()->route('admin.agenda.index')
             ->with('success', 'Agenda kegiatan berhasil ditambahkan.');
@@ -149,6 +162,6 @@ class AdminAgendaKegiatanController extends Controller
 
     private function pastikanAdmin(): void
     {
-        abort_unless(session()->has('admin_id'), 403, 'Akses admin diperlukan.');
+        abort_unless(session()->has('admin_id'), 403, 'Akses pengelola sekolah diperlukan.');
     }
 }

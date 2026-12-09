@@ -35,7 +35,7 @@ class AdminProfileController extends Controller
 
     public function showFoto()
     {
-        abort_unless(session()->has('admin_id'), 403, 'Akses admin diperlukan.');
+        abort_unless(session()->has('admin_id'), 403, 'Akses pengelola sekolah diperlukan.');
 
         $admin = Admin::findOrFail(session('admin_id'));
 

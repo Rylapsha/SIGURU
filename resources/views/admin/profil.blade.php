@@ -15,7 +15,7 @@
                                 @if ($admin->foto)
                                 <img
                                     src="{{ route('admin.profil.foto.show') }}"
-                                    alt="Foto profil admin"
+                                    alt="Foto profil"
                                     id="adminProfilePreview"
                                     style="width: 150px; height: 150px; object-fit: cover;">
                                 @else
@@ -108,7 +108,7 @@
                                                 <i class="bi bi-shield-lock fs-5 text-gray me-2"></i>
                                                 Peran
                                             </td>
-                                            <td class="text-gray-800">Administrator</td>
+                                            <td class="text-gray-800">{{ $admin->role_label }}</td>
                                         </tr>
                                     </tbody>
                                 </table>

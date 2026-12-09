@@ -108,9 +108,9 @@ class GuruActivationController extends Controller
 
         if ($result['status'] !== 'verified') {
             $message = match ($result['status']) {
-                'expired' => 'Kode aktivasi sudah kedaluwarsa. Silakan minta admin membuat kode baru.',
-                'locked' => 'Batas percobaan tercapai. Silakan minta admin membuat kode aktivasi baru.',
-                'admin' => 'Akun administrator sudah aktif. Silakan masuk melalui halaman login.',
+                'expired' => 'Kode aktivasi sudah kedaluwarsa. Silakan hubungi pihak sekolah untuk membuat kode baru.',
+                'locked' => 'Batas percobaan tercapai. Silakan hubungi pihak sekolah untuk membuat kode aktivasi baru.',
+                'admin' => 'Akun pejabat sekolah sudah aktif. Silakan masuk melalui halaman login.',
                 default => 'NIP atau kode aktivasi salah. Silakan masukkan kode aktivasi yang benar.',
             };
 
@@ -155,13 +155,13 @@ class GuruActivationController extends Controller
             ! $guru || $guru->is_active || ! $activation
             || ! hash_equals($activation->code_fingerprint, $pending['fingerprint'])
         ) {
-            return $this->returnToVerification($request, 'Kode aktivasi sudah tidak berlaku. Silakan minta admin membuat kode baru.');
+            return $this->returnToVerification($request, 'Kode aktivasi sudah tidak berlaku. Silakan hubungi pihak sekolah untuk membuat kode baru.');
         }
 
         if ($activation->expires_at->isPast()) {
             $activation->delete();
 
-            return $this->returnToVerification($request, 'Kode aktivasi sudah kedaluwarsa. Silakan minta admin membuat kode baru.');
+            return $this->returnToVerification($request, 'Kode aktivasi sudah kedaluwarsa. Silakan hubungi pihak sekolah untuk membuat kode baru.');
         }
 
         return view('auth.aktivasi-guru', [
@@ -233,7 +233,7 @@ class GuruActivationController extends Controller
 
         if ($result !== 'activated') {
             $message = $result === 'expired'
-                ? 'Kode aktivasi sudah kedaluwarsa. Silakan minta admin membuat kode baru.'
+                ? 'Kode aktivasi sudah kedaluwarsa. Silakan hubungi pihak sekolah untuk membuat kode baru.'
                 : 'Kode aktivasi sudah tidak berlaku. Silakan mulai aktivasi kembali.';
 
             return $this->returnToVerification($request, $message);

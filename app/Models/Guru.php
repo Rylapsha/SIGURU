@@ -40,4 +40,9 @@ class Guru extends Authenticatable
     {
         return $this->hasOne(GuruActivation::class);
     }
+
+    public function getRoleLabelAttribute(): string
+    {
+        return 'Guru';
+    }
 }

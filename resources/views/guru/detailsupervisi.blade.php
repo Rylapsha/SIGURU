@@ -24,7 +24,7 @@
             <div class="d-flex align-items-center justify-content-between gap-3 p-3 border rounded bg-light">
                 <div>
                     <div class="fw-semibold text-gray-800">{{ $supervisi->nama_surat_pemberitahuan ?: 'Surat pemberitahuan supervisi' }}</div>
-                    <div class="text-muted fs-7">File PDF telah dilampirkan oleh admin.</div>
+                    <div class="text-muted fs-7">File PDF telah dilampirkan oleh pihak sekolah.</div>
                 </div>
                 <a href="{{ route('guru.supervisi.surat', $supervisi->id) }}" class="btn btn-light-primary" target="_blank" rel="noopener">
                     <i class="bi bi-download me-2"></i>

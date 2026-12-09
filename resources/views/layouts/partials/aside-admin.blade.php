@@ -111,7 +111,7 @@
                     </a>
                 </div>
 
-                @if (session('admin_role') === 'kurikulum')
+                @if (\App\Models\Admin::normalizeRole(session('admin_role')) === 'wakil_kurikulum')
                 <div class="menu-item">
                     <a href="{{ route('dokumen.index') }}"
                         class="menu-link {{ request()->routeIs('dokumen.*') ? 'active' : '' }}">

@@ -102,6 +102,7 @@ class DokumenController extends Controller
             'dokumen_id',
             $semuaDokumen->pluck('id')
         )
+            ->with('admin')
             ->latest()
             ->get()
             ->groupBy('dokumen_id');
@@ -427,6 +428,7 @@ class DokumenController extends Controller
             'dokumen_id',
             $dokumenIds
         )
+            ->with('admin')
             ->latest()
             ->get()
             ->groupBy('dokumen_id');

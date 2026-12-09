@@ -25,7 +25,7 @@ class GuruAccessMiddleware
                 $request->session()->regenerateToken();
 
                 return redirect()->route('login')->withErrors([
-                    'nip' => 'Akun guru sedang nonaktif. Silakan hubungi admin sekolah.',
+                    'nip' => 'Akun guru sedang nonaktif. Silakan hubungi pihak sekolah.',
                 ]);
             }
 
@@ -46,10 +46,12 @@ class GuruAccessMiddleware
 
         $admin = Admin::find($adminId);
 
+        $adminRole = Admin::normalizeRole($admin?->role);
+
         abort_unless(
-            $admin && $admin->role === 'kurikulum',
+            $admin && $adminRole === 'wakil_kurikulum',
             403,
-            'Fitur mengajar hanya tersedia untuk Wakasek Kurikulum.'
+            'Fitur mengajar hanya tersedia untuk Wakil Kepala Sekolah Bidang Kurikulum.'
         );
 
         $guru = $admin->guru()->first();
@@ -57,12 +59,13 @@ class GuruAccessMiddleware
         abort_unless(
             $guru,
             403,
-            'Data guru dengan NIP Wakasek Kurikulum belum tersedia.'
+            'Data guru dengan NIP Wakil Kepala Sekolah Bidang Kurikulum belum tersedia.'
         );
 
         $request->session()->put([
-            'admin_role' => $admin->role,
+            'admin_role' => $adminRole,
             'admin_display_name' => $admin->nama_tanpa_gelar,
+            'admin_role_label' => Admin::roleLabelFor($adminRole),
         ]);
         $guard->setUser($guru);
 

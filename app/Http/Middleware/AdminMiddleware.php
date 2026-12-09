@@ -14,24 +14,31 @@ class AdminMiddleware
     {
         if (! $request->session()->has('admin_id')) {
             if (Auth::guard('web')->check()) {
-                abort(403, 'Akses administrator diperlukan.');
+                abort(403, 'Akses pengelola sekolah diperlukan.');
             }
 
             return redirect()->route('login');
         }
 
         $role = $request->session()->get('admin_role');
+        $role = Admin::normalizeRole($role);
 
-        if ($role !== null && ! in_array($role, Admin::ROLES, true)) {
-            abort(403, 'Role administrator tidak memiliki akses.');
+        if ($role !== null) {
+            $request->session()->put('admin_role', $role);
         }
 
-        if (! $request->session()->has('admin_display_name')) {
-            $admin = Admin::find($request->session()->get('admin_id'));
+        if ($role !== null && ! in_array($role, Admin::ROLES, true)) {
+            abort(403, 'Jabatan akun sekolah tidak memiliki akses.');
+        }
 
-            if ($admin) {
+        $admin = Admin::find($request->session()->get('admin_id'));
+
+        if ($admin) {
+            if (! $request->session()->has('admin_display_name')) {
                 $request->session()->put('admin_display_name', $admin->nama_tanpa_gelar);
             }
+
+            $request->session()->put('admin_role_label', $admin->role_label);
         }
 
         return $next($request);

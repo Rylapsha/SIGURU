@@ -104,7 +104,7 @@
                     </div>
                 </div>
                 <h1 class="welcome-title">Aktivasi Akun Guru SIGURU</h1>
-                <p class="welcome-description">Gunakan NIP dan kode aktivasi pribadi dari admin untuk membuat password akun Anda.</p>
+                <p class="welcome-description">Gunakan NIP dan kode aktivasi pribadi dari pihak sekolah untuk membuat password akun Anda.</p>
                 <div class="slogan">Berilmu &bull; Berkarakter &bull; Berprestasi</div>
             </div>
             <div class="school-address">SMP Negeri 2 Purwakarta<br>Purwakarta, Jawa Barat, Indonesia</div>
@@ -114,7 +114,7 @@
             <div class="form-wrapper">
                 @if ($step === 'verify')
                 <h2 class="form-title">Verifikasi Akun</h2>
-                <p class="form-description">Masukkan NIP dan kode aktivasi 5 karakter dari admin. Jika benar, Anda akan diarahkan untuk membuat password.</p>
+                <p class="form-description">Masukkan NIP dan kode aktivasi 5 karakter dari pihak sekolah. Jika benar, Anda akan diarahkan untuk membuat password.</p>
                 @else
                 <h2 class="form-title">Buat Password Baru</h2>
                 <p class="form-description">Kode berhasil diverifikasi untuk {{ $guru->nama_lengkap }} (NIP {{ $guru->nip }}). Buat password untuk akun Anda.</p>

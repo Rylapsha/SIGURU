@@ -247,7 +247,7 @@
 
                                                 <div>
                                                     <div class="fw-semibold text-gray-800">
-                                                        Admin
+                                                        {{ $komentar->admin?->role_label ?? 'Pihak sekolah' }}
                                                     </div>
 
                                                     <div class="text-muted fs-8">

@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Dashboard Admin')
+@section('title', 'Dashboard')
 
 @section('page_title', 'Dashboard')
 
@@ -71,7 +71,7 @@ $jumlahJadwalMendatang = isset($jadwalMendatang)
 
                     Selamat Datang
                     <span class="fw-bolder">
-                        {{ session('admin_display_name', 'Admin') }}
+                        {{ session('admin_display_name', 'Pengelola Sekolah') }}
                     </span>
 
                     di Sistem Informasi Direktori Guru SMP Negeri 2 Purwakarta

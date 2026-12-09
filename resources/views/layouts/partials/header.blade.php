@@ -7,6 +7,10 @@ $headerSearchEnabled = ! in_array($headerSearchValue, ['false', '0', 'off', 'no'
 }
 @endphp
 
+@php
+    $headerUser = auth()->user();
+@endphp
+
 <!--begin::Header-->
 <div id="kt_header" class="header align-items-stretch mb-0">
 
@@ -86,6 +90,8 @@ $headerSearchEnabled = ! in_array($headerSearchValue, ['false', '0', 'off', 'no'
                 </div>
                 <!--end::Theme mode-->
 
+                @include('layouts.partials.guru-notifications-menu', ['notificationRecipient' => $headerUser])
+
                 <!--begin::User menu-->
                 <div class="d-flex align-items-center ms-1 ms-lg-3"
                     id="kt_header_user_menu_toggle">
@@ -123,9 +129,15 @@ $headerSearchEnabled = ! in_array($headerSearchValue, ['false', '0', 'off', 'no'
                                     {{ auth()->user()->nama_lengkap }}
                                 </span>
 
+                                @if (! ($headerUser instanceof \App\Models\Guru))
                                 <span class="text-muted fs-7 mt-1">
                                     NIP: {{ auth()->user()->nip }}
                                 </span>
+                                @endif
+
+                                @if ($headerUser instanceof \App\Models\Guru)
+                                <span class="text-muted fs-7 mt-1">{{ $headerUser->role_label }}</span>
+                                @endif
                             </div>
                         </div>
                         <!--end::User information-->

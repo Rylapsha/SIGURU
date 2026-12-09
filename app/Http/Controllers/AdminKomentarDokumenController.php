@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Dokumen;
+use App\Models\Admin;
 use App\Models\KomentarDokumen;
+use App\Notifications\GuruActivityNotification;
 use Illuminate\Http\Request;
 
 class AdminKomentarDokumenController extends Controller
@@ -35,6 +37,30 @@ class AdminKomentarDokumenController extends Controller
             'admin_id' => (string) session('admin_id'),
             'komentar' => trim($request->komentar),
         ]);
+
+        if ($dokumen->guru) {
+            $jenisDokumen = trim((string) $dokumen->jenis_dokumen);
+            $slugKategori = match (strtolower($jenisDokumen)) {
+                'modul ajar' => 'modul-ajar',
+                'atp' => 'atp',
+                'cp' => 'cp',
+                'alur pembelajaran', 'tujuan pembelajaran' => 'atp-cp',
+                'prota' => 'prota',
+                'prosem' => 'prosem',
+                'kisi-kisi', 'kisi kisi' => 'kisi-kisi',
+                'naskah soal' => 'naskah-soal',
+                'analisis butir soal' => 'analisis-butir-soal',
+                default => null,
+            };
+
+            $dokumen->guru->notify(new GuruActivityNotification(
+                'dokumen_komentar',
+                'Komentar baru pada dokumen',
+                Admin::currentRoleLabel().' memberi komentar pada dokumen '.($jenisDokumen !== '' ? $jenisDokumen : 'dokumen').': "'.$dokumen->nama_file.'".',
+                'dokumen',
+                $slugKategori
+            ));
+        }
 
         return back()->with('success', 'Komentar berhasil dikirim.');
     }

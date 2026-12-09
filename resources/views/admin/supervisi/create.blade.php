@@ -57,6 +57,14 @@
 
                             <input type="hidden" name="guru_id" value="{{ old('guru_id') }}" id="guru_id" required>
                         </div>
+
+                        @error('guru_id')
+                        <div class="text-danger fs-7 mt-2">{{ $message }}</div>
+                        @enderror
+
+                        @if ($guru->isEmpty())
+                        <div class="form-text text-warning">Belum ada guru yang dapat dipilih sesuai aturan supervisi untuk akun ini.</div>
+                        @endif
                     </div>
 
                     <div class="col-md-6">
@@ -190,7 +198,7 @@
                         Batal
                     </a>
 
-                    <button type="submit" class="btn btn-primary">
+                    <button type="submit" class="btn btn-primary" {{ $guru->isEmpty() ? 'disabled' : '' }}>
                         <i class="ki-outline ki-check me-2"></i>
                         Simpan Jadwal
                     </button>

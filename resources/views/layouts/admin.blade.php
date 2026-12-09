@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', 'Dashboard Admin') - SIGURU</title>
+    <title>@yield('title', 'Dashboard') - SIGURU</title>
 
     <link rel="shortcut icon" href="{{ asset('asset/img/logos.png') }}">
 
@@ -714,7 +714,7 @@
 
                     Swal.fire({
                         title: 'Yakin ingin logout?',
-                        text: 'Kamu akan keluar dari sesi admin.',
+                        text: 'Kamu akan keluar dari sesi pengelola sekolah.',
                         icon: 'warning',
                         showCancelButton: true,
                         confirmButtonColor: '#d33',
