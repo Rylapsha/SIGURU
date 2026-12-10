@@ -56,7 +56,7 @@ $headerNotificationGuru = \App\Models\Admin::find(session('admin_id'))?->guru()-
                         <span class="header-site-title-wrap">
                             <span class="header-site-title"
                                 title="Sistem informasi direktori guru SMP Negeri 2 Purwakarta">
-                                Sistem informasi direktori guru | SMP Negeri 2 Purwakarta
+                                Sistem informasi direktori guru <span class="header-site-separator" aria-hidden="true">|</span>SMP Negeri 2 Purwakarta
                             </span>
                         </span>
 

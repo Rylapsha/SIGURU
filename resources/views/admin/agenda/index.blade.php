@@ -551,24 +551,14 @@
                                 Status
                             </label>
 
-                            <select
+                            <input
+                                type="text"
                                 id="status"
-                                name="status"
-                                class="form-select"
-                                required>
-
-                                <option value="terjadwal" {{ old('status', 'terjadwal') === 'terjadwal' ? 'selected' : '' }}>
-                                    Terjadwal
-                                </option>
-
-                                <option value="selesai" {{ old('status') === 'selesai' ? 'selected' : '' }}>
-                                    Selesai
-                                </option>
-
-                                <option value="dibatalkan" {{ old('status') === 'dibatalkan' ? 'selected' : '' }}>
-                                    Dibatalkan
-                                </option>
-                            </select>
+                                class="form-control bg-light"
+                                value="Terjadwal"
+                                readonly
+                                aria-describedby="status-agenda-baru-help">
+                            
                         </div>
 
                         <div class="col-md-4">

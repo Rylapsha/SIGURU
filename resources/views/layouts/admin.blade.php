@@ -235,8 +235,8 @@
         }
 
         #kt_aside .aside-logo {
-            background-color: #2f6eea !important;
-            border-bottom: 1px solid #2459c4;
+            background-color: var(--siguru-brand) !important;
+            border-bottom: 1px solid var(--siguru-deep-blue);
         }
 
         #kt_aside .aside-logo .aside-toggle {
@@ -245,10 +245,13 @@
 
         #kt_aside .menu-section,
         #kt_aside .menu-title,
-        #kt_aside .menu-link,
+        #kt_aside .menu-link {
+            color: var(--siguru-ink) !important;
+        }
+
         #kt_aside .menu-icon,
         #kt_aside .svg-icon {
-            color: #1d3557 !important;
+            color: var(--siguru-royal) !important;
         }
 
         #kt_aside .aside-toggle svg [fill]:not(.permanent):not(g) {
@@ -256,22 +259,22 @@
         }
 
         #kt_aside .separator {
-            border-bottom-color: #dfeeff !important;
+            border-bottom-color: var(--siguru-border) !important;
         }
 
         #kt_aside .menu-item:not(.here) .menu-link:hover:not(.disabled):not(.active):not(.here),
         #kt_aside .menu-item.show>.menu-link,
         #kt_aside .menu-item.here>.menu-link,
         #kt_aside .menu-item .menu-link.active {
-            background-color: rgba(47, 110, 234, 0.12) !important;
-            color: #000 !important;
+            background-color: var(--siguru-card-tint) !important;
+            color: var(--siguru-ink) !important;
         }
 
         #kt_aside .menu-item:not(.here) .menu-link:hover:not(.disabled):not(.active):not(.here) .menu-title,
         #kt_aside .menu-item.show>.menu-link .menu-title,
         #kt_aside .menu-item.here>.menu-link .menu-title,
         #kt_aside .menu-item .menu-link.active .menu-title {
-            color: #000 !important;
+            color: var(--siguru-ink) !important;
         }
 
         #kt_aside .menu-item:not(.here) .menu-link:hover:not(.disabled):not(.active):not(.here) .menu-icon i,
@@ -282,8 +285,8 @@
         #kt_aside .menu-item.show>.menu-link .menu-icon .svg-icon svg [fill]:not(.permanent):not(g),
         #kt_aside .menu-item.here>.menu-link .menu-icon .svg-icon svg [fill]:not(.permanent):not(g),
         #kt_aside .menu-item .menu-link.active .menu-icon .svg-icon svg [fill]:not(.permanent):not(g) {
-            fill: #3699ff !important;
-            color: #3699ff !important;
+            fill: var(--siguru-royal) !important;
+            color: var(--siguru-royal) !important;
         }
 
         /* Area konten */
@@ -786,6 +789,7 @@
     </style>
 
     @stack('styles')
+    @include('layouts.partials.design-system-styles')
 </head>
 
 <body id="kt_body"

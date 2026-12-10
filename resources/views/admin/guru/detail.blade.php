@@ -42,18 +42,18 @@
                     @if ($guru->foto)
                         <img
                             src="{{ asset('storage/' . $guru->foto) }}"
-                            alt="Foto {{ $guru->nama_lengkap }}"
+                            alt="Foto {{ $guru->nama_tanpa_gelar }}"
                             class="object-fit-cover">
                     @else
                         <div class="symbol-label bg-light-primary text-primary fw-bold fs-2">
-                            {{ strtoupper(substr($guru->nama_lengkap, 0, 1)) }}
+                            {{ strtoupper(substr($guru->nama_tanpa_gelar, 0, 1)) }}
                         </div>
                     @endif
                 </div>
 
                 <div class="flex-grow-1">
                     <h3 class="fw-bold text-gray-900 mb-2">
-                        {{ $guru->nama_lengkap }}
+                        {{ $guru->nama_tanpa_gelar }}
                     </h3>
 
                     <div class="text-muted mb-1">

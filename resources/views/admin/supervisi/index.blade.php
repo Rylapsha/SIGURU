@@ -10,35 +10,35 @@
     </div>
 
     {{-- STATUS SUPERVISI --}}
-<div class="stats-container">
-    <h4 class="stats-title dashboard-heading">Status Supervisi</h4>
+    <div class="stats-container">
+        <h4 class="stats-title dashboard-heading">Status Supervisi</h4>
 
-    <div class="row g-5 stats-grid">
-        <div class="col-12 col-md-6 col-xl-4">
-            <div class="card dashboard-panel stat-card">
-                <span>Terjadwal</span>
-                <strong>{{ $statistik['terjadwal'] }}</strong>
-                <i class="ki-outline ki-calendar"></i>
+        <div class="row g-5 stats-grid">
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="card dashboard-panel stat-card">
+                    <span>Terjadwal</span>
+                    <strong>{{ $statistik['terjadwal'] }}</strong>
+                    <i class="ki-outline ki-calendar"></i>
+                </div>
             </div>
-        </div>
 
-        <div class="col-12 col-md-6 col-xl-4">
-            <div class="card dashboard-panel stat-card">
-                <span>Selesai</span>
-                <strong>{{ $statistik['selesai'] }}</strong>
-                <i class="ki-outline ki-check-circle"></i>
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="card dashboard-panel stat-card">
+                    <span>Selesai</span>
+                    <strong>{{ $statistik['selesai'] }}</strong>
+                    <i class="ki-outline ki-check-circle"></i>
+                </div>
             </div>
-        </div>
 
-        <div class="col-12 col-md-6 col-xl-4">
-            <div class="card dashboard-panel stat-card">
-                <span>Dibatalkan</span>
-                <strong>{{ $statistik['dibatalkan'] }}</strong>
-                <i class="ki-outline ki-cross-circle"></i>
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="card dashboard-panel stat-card">
+                    <span>Dibatalkan</span>
+                    <strong>{{ $statistik['dibatalkan'] }}</strong>
+                    <i class="ki-outline ki-cross-circle"></i>
+                </div>
             </div>
         </div>
     </div>
-</div>
 
     {{-- DAFTAR SUPERVISI --}}
     <section class="card dashboard-panel supervisi-panel">
@@ -56,7 +56,7 @@
             </a>
 
             <div class="supervisi-search-filter">
-                <div class="input-group supervisi-search">
+                <div class="input-group supervisi-search align-items-center">
                     <input
                         type="search"
                         name="cari"
@@ -64,7 +64,7 @@
                         placeholder="Cari nama guru..."
                         aria-label="Cari nama guru"
                         value="{{ request('cari') }}">
-                    <button type="submit" class="btn btn-light-primary" aria-label="Cari guru" title="Cari guru">
+                    <button type="submit" class="btn btn-icon btn-light-primary ms-2" aria-label="Cari guru" title="Cari guru">
                         <i class="bi bi-search"></i>
                     </button>
                 </div>
@@ -141,6 +141,12 @@
                     @forelse($jadwal as $item)
                     @php
                     $statusRiwayat = strtolower($item->status ?? '');
+                    $statusLabel = match ($statusRiwayat) {
+                    'terjadwal' => 'Terjadwal',
+                    'selesai' => 'Selesai',
+                    'dibatalkan' => 'Dibatalkan',
+                    default => 'Status tidak diketahui',
+                    };
                     $badgeStatus = $statusRiwayat === 'terjadwal'
                     ? 'badge-light-primary'
                     : ($statusRiwayat === 'selesai'
@@ -152,7 +158,7 @@
                     <tr>
                         <td>
                             <div class="fw-bold text-gray-800">
-                                {{ $item->nama_lengkap ?? 'Guru tidak ditemukan' }}
+                                {{ \App\Support\DisplayName::withoutTitles($item->nama_lengkap ?? null, 'Guru tidak ditemukan') }}
                             </div>
 
                             <div class="text-muted fs-7 mt-1">
@@ -185,16 +191,17 @@
                                 @csrf
                                 @method('PATCH')
 
-                                <select name="status"
+                                <input type="hidden" name="status" value="{{ $statusRiwayat }}">
+                                <button type="button"
                                     class="status-select badge {{ $badgeStatus }}"
-                                    aria-label="Status supervisi"
-                                    data-current-status="{{ $item->status }}"
-                                    onchange="confirmStatusChange(this)">
-
-                                    <option value="terjadwal" @selected($item->status === 'terjadwal')>Terjadwal</option>
-                                    <option value="selesai" @selected($item->status === 'selesai')>Selesai</option>
-                                    <option value="dibatalkan" @selected($item->status === 'dibatalkan')>Dibatalkan</option>
-                                </select>
+                                    aria-label="Status supervisi: {{ $statusLabel }}. Klik untuk mengubah."
+                                    aria-haspopup="menu"
+                                    aria-controls="supervisi-status-menu"
+                                    aria-expanded="false"
+                                    onclick="toggleSupervisiStatusMenu(this)">
+                                    <span>{{ $statusLabel }}</span>
+                                    <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                                </button>
                             </form>
                         </td>
 
@@ -259,6 +266,16 @@
             </table>
         </div>
 
+        <div id="supervisi-status-menu" class="dropdown-menu shadow-sm p-2" role="menu"
+            aria-label="Pilih status supervisi" aria-hidden="true">
+            <button type="button" class="dropdown-item" role="menuitemradio"
+                data-status-value="terjadwal" aria-checked="false">Terjadwal</button>
+            <button type="button" class="dropdown-item" role="menuitemradio"
+                data-status-value="selesai" aria-checked="false">Selesai</button>
+            <button type="button" class="dropdown-item" role="menuitemradio"
+                data-status-value="dibatalkan" aria-checked="false">Dibatalkan</button>
+        </div>
+
         <div class="mt-4">
             @include('partials.table-pagination', ['paginator' => $jadwal])
         </div>
@@ -270,6 +287,152 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
+    const supervisiStatusMenu = document.getElementById('supervisi-status-menu');
+    let activeSupervisiStatusButton = null;
+
+    if (supervisiStatusMenu) {
+        document.body.appendChild(supervisiStatusMenu);
+    }
+
+    function closeSupervisiStatusMenu(restoreFocus = false) {
+        if (!supervisiStatusMenu) {
+            return;
+        }
+
+        supervisiStatusMenu.classList.remove('show');
+        supervisiStatusMenu.setAttribute('aria-hidden', 'true');
+        supervisiStatusMenu.style.top = '';
+        supervisiStatusMenu.style.left = '';
+
+        const button = activeSupervisiStatusButton;
+        activeSupervisiStatusButton = null;
+
+        if (button) {
+            button.setAttribute('aria-expanded', 'false');
+            if (restoreFocus) {
+                button.focus({ preventScroll: true });
+            }
+        }
+    }
+
+    function toggleSupervisiStatusMenu(button) {
+        if (!supervisiStatusMenu) {
+            return;
+        }
+
+        if (activeSupervisiStatusButton === button && supervisiStatusMenu.classList.contains('show')) {
+            closeSupervisiStatusMenu();
+            return;
+        }
+
+        closeSupervisiStatusMenu();
+        activeSupervisiStatusButton = button;
+
+        const statusInput = button.form?.querySelector('input[name="status"]');
+        const currentStatus = statusInput?.value;
+
+        supervisiStatusMenu.querySelectorAll('[data-status-value]').forEach(function(option) {
+            const isCurrent = option.dataset.statusValue === currentStatus;
+            option.classList.toggle('active', isCurrent);
+            option.setAttribute('aria-checked', String(isCurrent));
+        });
+
+        supervisiStatusMenu.classList.add('show');
+        supervisiStatusMenu.setAttribute('aria-hidden', 'false');
+        button.setAttribute('aria-expanded', 'true');
+
+        const buttonRect = button.getBoundingClientRect();
+        const menuRect = supervisiStatusMenu.getBoundingClientRect();
+        const viewportPadding = 8;
+        const menuGap = 4;
+        const fitsAbove = buttonRect.top >= menuRect.height + menuGap + viewportPadding;
+        const fitsBelow = buttonRect.bottom + menuRect.height + menuGap <= window.innerHeight - viewportPadding;
+        const shouldOpenAbove = !fitsBelow && fitsAbove;
+        const top = shouldOpenAbove
+            ? buttonRect.top - menuRect.height - menuGap
+            : Math.min(buttonRect.bottom + menuGap, window.innerHeight - menuRect.height - viewportPadding);
+        const left = Math.max(
+            viewportPadding,
+            Math.min(buttonRect.left, window.innerWidth - menuRect.width - viewportPadding)
+        );
+
+        supervisiStatusMenu.style.top = `${Math.max(viewportPadding, top)}px`;
+        supervisiStatusMenu.style.left = `${left}px`;
+
+        const selectedOption = Array.from(
+            supervisiStatusMenu.querySelectorAll('[data-status-value]')
+        ).find(function(option) {
+            return option.dataset.statusValue === currentStatus;
+        });
+
+        (selectedOption || supervisiStatusMenu.querySelector('[data-status-value]'))
+            ?.focus({ preventScroll: true });
+    }
+
+    if (supervisiStatusMenu) {
+        supervisiStatusMenu.addEventListener('focusout', function(event) {
+            if (
+                supervisiStatusMenu.classList.contains('show')
+                && !supervisiStatusMenu.contains(event.relatedTarget)
+            ) {
+                closeSupervisiStatusMenu();
+            }
+        });
+
+        supervisiStatusMenu.addEventListener('click', function(event) {
+            const option = event.target.closest('[data-status-value]');
+            const button = activeSupervisiStatusButton;
+
+            if (!option || !button) {
+                return;
+            }
+
+            closeSupervisiStatusMenu(true);
+            confirmStatusChange(button, option.dataset.statusValue);
+        });
+
+        document.addEventListener('click', function(event) {
+            if (
+                supervisiStatusMenu.classList.contains('show')
+                && !supervisiStatusMenu.contains(event.target)
+                && !event.target.closest('.status-select')
+            ) {
+                closeSupervisiStatusMenu();
+            }
+        });
+
+        document.addEventListener('keydown', function(event) {
+            if (!supervisiStatusMenu.classList.contains('show')) {
+                return;
+            }
+
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                closeSupervisiStatusMenu(true);
+                return;
+            }
+
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                const options = Array.from(
+                    supervisiStatusMenu.querySelectorAll('[data-status-value]')
+                );
+                const currentIndex = options.indexOf(document.activeElement);
+                const offset = event.key === 'ArrowDown' ? 1 : -1;
+                const nextIndex = (currentIndex + offset + options.length) % options.length;
+
+                event.preventDefault();
+                options[nextIndex]?.focus();
+            }
+        });
+
+        window.addEventListener('scroll', function() {
+            closeSupervisiStatusMenu(true);
+        }, true);
+        window.addEventListener('resize', function() {
+            closeSupervisiStatusMenu(true);
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
 
         // Tampilkan dan sembunyikan formulir tambah jadwal.
@@ -331,7 +494,7 @@
         }
 
         // Jika validasi gagal, buka kembali formulir.
-        const adaErrorValidasi = @json($errors->any());
+        const adaErrorValidasi = @json($errors -> any());
 
         if (adaErrorValidasi && formTambah && btnTambahJadwal) {
             formTambah.style.display = 'block';
@@ -343,11 +506,15 @@
 
 
     // Konfirmasi perubahan status supervisi.
-    function confirmStatusChange(select) {
-        const form = select.form;
-        const oldStatus = select.dataset.currentStatus;
-        const newStatus = select.value;
+    function confirmStatusChange(button, newStatus) {
+        const form = button.form;
+        const statusInput = form?.querySelector('input[name="status"]');
 
+        if (!form || !statusInput) {
+            return;
+        }
+
+        const oldStatus = statusInput.value;
         if (newStatus === oldStatus) {
             return;
         }
@@ -375,10 +542,8 @@
             }
         }).then(function(result) {
             if (result.isConfirmed) {
+                statusInput.value = newStatus;
                 form.submit();
-            } else {
-                select.value = oldStatus;
-                select.dispatchEvent(new Event('change', { bubbles: true }));
             }
         });
     }
@@ -587,43 +752,43 @@
     }
 
     /* STATISTIK SUPERVISI */
-.stats-grid {
-    width: 100%;
-    margin-bottom: 1.5rem;
-}
+    .stats-grid {
+        width: 100%;
+        margin-bottom: 1.5rem;
+    }
 
-.stat-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-width: 0;
-    min-height: 100px;
-    padding: 1.25rem;
-    box-sizing: border-box;
-}
+    .stat-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 0;
+        min-height: 100px;
+        padding: 1.25rem;
+        box-sizing: border-box;
+    }
 
-.stat-card span {
-    font-size: 0.875rem;
-    color: #64748b;
-    margin-bottom: 0.5rem;
-}
+    .stat-card span {
+        font-size: 0.875rem;
+        color: #64748b;
+        margin-bottom: 0.5rem;
+    }
 
-.stat-card strong {
-    font-size: 1.8rem;
-    font-weight: 700;
-    line-height: 1.2;
-    color: #17365d;
-}
+    .stat-card strong {
+        font-size: 1.8rem;
+        font-weight: 700;
+        line-height: 1.2;
+        color: #17365d;
+    }
 
-.stat-card i {
-    position: absolute;
-    right: 1.25rem;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 1.625rem;
-    color: #b7c9df;
-}
+    .stat-card i {
+        position: absolute;
+        right: 1.25rem;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1.625rem;
+        color: #b7c9df;
+    }
 
 
     .admin-supervisi .stat-card strong {
@@ -813,28 +978,40 @@
     }
 
     .admin-supervisi .status-select {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
         min-width: 0;
-        width: auto;
-        max-width: 150px;
+        max-width: 190px;
         min-height: 0;
-        padding: 0.5em 1.5rem 0.5em 0.75em;
+        padding: 0.5em 0.75em;
         border: 0;
         line-height: 1;
         cursor: pointer;
-        appearance: none;
-        -webkit-appearance: none;
-        -moz-appearance: none;
-        background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
-        background-position: calc(100% - 10px) 50%, calc(100% - 5px) 50%;
-        background-size: 5px 5px, 5px 5px;
-        background-repeat: no-repeat;
         box-shadow: none;
         transition: box-shadow .2s ease;
     }
 
-    .admin-supervisi .status-select:focus {
+    .admin-supervisi .status-select:hover {
+        filter: brightness(0.97);
+    }
+
+    .admin-supervisi .status-select:focus-visible {
         box-shadow: 0 0 0 3px rgba(40, 120, 255, 0.12);
         outline: none;
+    }
+
+    #supervisi-status-menu {
+        position: fixed;
+        z-index: 1080;
+        min-width: 180px;
+        max-width: calc(100vw - 16px);
+        max-height: min(220px, calc(100vh - 16px));
+        overflow-y: auto;
+    }
+
+    #supervisi-status-menu .dropdown-item {
+        border-radius: 0.475rem;
     }
 
     .admin-supervisi .inline-form {

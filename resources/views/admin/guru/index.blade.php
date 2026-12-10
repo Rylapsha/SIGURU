@@ -29,15 +29,15 @@
                     {{-- Search dan Filter di Kanan --}}
                     <div class="d-flex align-items-center gap-2">
 
-                        <div class="input-group" style="width: 320px;">
+                        <div class="input-group align-items-center" style="width: 320px;">
                             <input
                                 type="search"
                                 name="cari"
                                 class="form-control form-control-solid"
-                                placeholder="Masukkan nama guru..."
+                                placeholder="Cari nama guru..."
                                 value="{{ request('cari') }}">
 
-                            <button type="submit" class="btn btn-light-primary">
+                            <button type="submit" class="btn btn-icon btn-light-primary ms-2">
                                 <i class="bi bi-search"></i>
                             </button>
                         </div>
@@ -114,15 +114,15 @@
                         ->filter(fn ($item) => $item['status'])
                         ->count();
                         $persentase = $jumlahKategori > 0
-                            ? ($jumlahLengkap / $jumlahKategori) * 100
-                            : 0;
+                        ? ($jumlahLengkap / $jumlahKategori) * 100
+                        : 0;
                         @endphp
                         <tr>
                             <td>{{ $gurus->firstItem() + $index }}</td>
                             <td>
                                 <div class="d-flex align-items-center">
                                     <div class="min-w-0">
-                                        <div class="fw-semibold text-gray-900">{{ $guru->nama_lengkap }}</div>
+                                        <div class="fw-semibold text-gray-900">{{ $guru->nama_tanpa_gelar }}</div>
                                         <div class="text-muted fs-7">NIP: {{ $guru->nip ?: '-' }}</div>
                                     </div>
                                 </div>
@@ -137,7 +137,7 @@
                                 <div
                                     class="progress h-6px"
                                     role="progressbar"
-                                    aria-label="Kelengkapan dokumen {{ $guru->nama_lengkap }}"
+                                    aria-label="Kelengkapan dokumen {{ $guru->nama_tanpa_gelar }}"
                                     aria-valuenow="{{ $jumlahLengkap }}"
                                     aria-valuemin="0"
                                     aria-valuemax="{{ $jumlahKategori }}">
@@ -150,7 +150,7 @@
                                         href="{{ route('admin.guru.detail', $guru->id) }}"
                                         class="btn btn-sm btn-light"
                                         title="Lihat detail"
-                                        aria-label="Lihat detail {{ $guru->nama_lengkap }}">
+                                        aria-label="Lihat detail {{ $guru->nama_tanpa_gelar }}">
                                         <i class="bi bi-eye"></i>
                                     </a>
                                     <button
@@ -159,7 +159,7 @@
                                         data-bs-toggle="modal"
                                         data-bs-target="#editGuruModal{{ $guru->id }}"
                                         title="Edit guru"
-                                        aria-label="Edit {{ $guru->nama_lengkap }}">
+                                        aria-label="Edit {{ $guru->nama_tanpa_gelar }}">
                                         <i class="bi bi-pencil-square"></i>
                                     </button>
                                     <button
@@ -168,7 +168,7 @@
                                         data-bs-toggle="modal"
                                         data-bs-target="#deleteGuruModal{{ $guru->id }}"
                                         title="Hapus guru"
-                                        aria-label="Hapus {{ $guru->nama_lengkap }}">
+                                        aria-label="Hapus {{ $guru->nama_tanpa_gelar }}">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </div>
@@ -195,16 +195,16 @@
 
     @foreach ($gurus as $guru)
     @php
-        $mapelGuru = array_values(array_unique(array_filter(array_map(
-            'trim',
-            preg_split('/[;,]/', (string) $guru->mata_pelajaran)
-        ))));
-        $editFormGuruId = old('_edit_guru_id');
-        $formIniGuruYangDiedit = (string) $editFormGuruId === (string) $guru->id;
-        $mapelTerpilih = $formIniGuruYangDiedit
-            ? old('mata_pelajaran', $mapelGuru)
-            : $mapelGuru;
-        $mapelTerpilih = is_array($mapelTerpilih) ? $mapelTerpilih : [];
+    $mapelGuru = array_values(array_unique(array_filter(array_map(
+    'trim',
+    preg_split('/[;,]/', (string) $guru->mata_pelajaran)
+    ))));
+    $editFormGuruId = old('_edit_guru_id');
+    $formIniGuruYangDiedit = (string) $editFormGuruId === (string) $guru->id;
+    $mapelTerpilih = $formIniGuruYangDiedit
+    ? old('mata_pelajaran', $mapelGuru)
+    : $mapelGuru;
+    $mapelTerpilih = is_array($mapelTerpilih) ? $mapelTerpilih : [];
     @endphp
     <div class="modal fade" id="editGuruModal{{ $guru->id }}" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
@@ -278,7 +278,7 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
-                        Apakah Anda yakin ingin menghapus guru <strong>{{ $guru->nama_lengkap }}</strong>?
+                        Apakah Anda yakin ingin menghapus guru <strong>{{ $guru->nama_tanpa_gelar }}</strong>?
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
@@ -315,7 +315,7 @@
                         <select id="golongan" name="golongan" class="form-select" required>
                             <option value="">Pilih golongan</option>
                             @foreach ($daftarGolongan as $golongan)
-                            <option value="{{ $golongan }}" @selected(old('golongan') === $golongan)>
+                            <option value="{{ $golongan }}" @selected(old('golongan')===$golongan)>
                                 {{ $golongan }}
                             </option>
                             @endforeach
@@ -325,7 +325,7 @@
                         <label for="mata_pelajaran" class="form-label">Mata Pelajaran</label>
                         <select id="mata_pelajaran" name="mata_pelajaran" class="form-select" required>
                             <option value="">Pilih mata pelajaran</option>
-                            <option value="Tidak ada" @selected(old('mata_pelajaran') === 'Tidak ada')>
+                            <option value="Tidak ada" @selected(old('mata_pelajaran')==='Tidak ada' )>
                                 Tidak ada
                             </option>
                             @foreach ($daftarMataPelajaran as $mapel)
@@ -345,30 +345,30 @@
     </div>
 </div>
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        document.querySelectorAll('.edit-mapel-options').forEach(function (container) {
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.edit-mapel-options').forEach(function(container) {
             const checkboxes = Array.from(container.querySelectorAll('.edit-mapel-checkbox'));
 
             function updateDisabledOptions() {
-                const jumlahTerpilih = checkboxes.filter(function (checkbox) {
+                const jumlahTerpilih = checkboxes.filter(function(checkbox) {
                     return checkbox.checked;
                 }).length;
 
-                checkboxes.forEach(function (checkbox) {
+                checkboxes.forEach(function(checkbox) {
                     checkbox.disabled = jumlahTerpilih >= 2 && !checkbox.checked;
                 });
             }
 
-            checkboxes.forEach(function (checkbox) {
+            checkboxes.forEach(function(checkbox) {
                 checkbox.addEventListener('change', updateDisabledOptions);
             });
             updateDisabledOptions();
         });
 
         const guruIdDenganError = @json(old('_edit_guru_id'));
-        const modalEdit = guruIdDenganError
-            ? document.getElementById('editGuruModal' + guruIdDenganError)
-            : null;
+        const modalEdit = guruIdDenganError ?
+            document.getElementById('editGuruModal' + guruIdDenganError) :
+            null;
 
         if (modalEdit && window.bootstrap) {
             bootstrap.Modal.getOrCreateInstance(modalEdit).show();

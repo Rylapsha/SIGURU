@@ -1,28 +1,41 @@
 @php
-    $notificationItems = collect();
-    $unreadNotificationCount = 0;
+$notificationItems = collect();
+$unreadNotificationCount = 0;
 
-    if ($notificationRecipient instanceof \App\Models\Guru) {
-        $notificationItems = $notificationRecipient->notifications()->latest()->limit(10)->get();
-        $unreadNotificationCount = $notificationRecipient->unreadNotifications()->count();
-    }
+if ($notificationRecipient instanceof \App\Models\Guru) {
+$notificationItems = $notificationRecipient->notifications()->latest()->limit(10)->get();
+$unreadNotificationCount = $notificationRecipient->unreadNotifications()->count();
+}
 @endphp
 
+
 <style>
-    .guru-notification-toggle {
-        border: 0 !important;
-        border-radius: 50% !important;
-        background: #f1f6ff;
-        color: #3699ff;
+    #kt_header .btn.guru-notification-toggle {
+        border: 0;
+        border-radius: 50%;
+        background-color: #d7e5f7;
         box-shadow: none;
         transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    .guru-notification-toggle:hover,
-    .guru-notification-toggle:focus-visible {
-        background: #e4efff;
-        color: #1877d2;
+    #kt_header .guru-notification-toggle .bi-bell {
+        color: #102e4c !important;
     }
+
+    #kt_header .btn.guru-notification-toggle:hover,
+    #kt_header .btn.guru-notification-toggle:focus-visible {
+        background-color: #3c4596 !important;
+    }
+
+    #kt_header .guru-notification-toggle:hover .bi-bell,
+    #kt_header .guru-notification-toggle:focus-visible .bi-bell {
+        color: #193b63 !important;
+    }
+
+
+    /* ==============================
+       NOTIFICATION DROPDOWN
+    ============================== */
 
     .guru-notification-dropdown {
         box-sizing: border-box;
@@ -32,10 +45,20 @@
         overflow-x: hidden;
     }
 
+
+    /* ==============================
+       NOTIFICATION ICON
+    ============================== */
+
     .guru-notification-icon-unread {
-        background: #e1f0ff !important;
-        color: #3699ff !important;
+        background: #e1edfb !important;
+        color: #175a9a !important;
     }
+
+
+    /* ==============================
+       NOTIFICATION LIST
+    ============================== */
 
     .guru-notification-list {
         max-height: 360px;
@@ -43,11 +66,21 @@
         overflow-x: hidden;
     }
 
+
+    /* ==============================
+       NOTIFICATION ITEM
+    ============================== */
+
     .guru-notification-item {
         height: 120px;
         box-sizing: border-box;
         overflow: hidden;
     }
+
+
+    /* ==============================
+       NOTIFICATION MESSAGE
+    ============================== */
 
     .guru-notification-message {
         display: -webkit-box;
@@ -59,10 +92,11 @@
     }
 </style>
 
+
 @if ($notificationRecipient instanceof \App\Models\Guru)
 <div class="d-flex align-items-center ms-1 ms-lg-3 me-1 me-lg-1">
     <button type="button"
-        class="btn btn-icon btn-active-light-primary guru-notification-toggle w-30px h-30px w-md-40px h-md-40px position-relative"
+        class="btn btn-icon guru-notification-toggle w-30px h-30px w-md-40px h-md-40px position-relative"
         aria-label="Notifikasi{{ $unreadNotificationCount > 0 ? ', '.$unreadNotificationCount.' belum dibaca' : '' }}"
         title="Notifikasi"
         data-kt-menu-trigger="click"
@@ -99,21 +133,21 @@
         <div class="guru-notification-list">
             @forelse ($notificationItems as $guruNotification)
             @php
-                $guruNotificationData = $guruNotification->data ?? [];
-                $guruNotificationCategory = data_get($guruNotificationData, 'category');
-                $guruNotificationIcon = match ($guruNotificationCategory) {
-                    'dokumen_komentar' => 'bi-file-earmark-text',
-                    'supervisi_penilaian', 'supervisi_komentar', 'supervisi_tindak_lanjut' => 'bi-clipboard-check',
-                    'supervisi_jadwal', 'supervisi_status', 'agenda_kegiatan' => 'bi-calendar-event',
-                    'profil_diperbarui' => 'bi-person-vcard',
-                    default => 'bi-bell',
-                };
-                $guruNotificationUnread = $guruNotification->read_at === null;
-                $guruNotificationMessage = (string) data_get($guruNotificationData, 'message', '');
+            $guruNotificationData = $guruNotification->data ?? [];
+            $guruNotificationCategory = data_get($guruNotificationData, 'category');
+            $guruNotificationIcon = match ($guruNotificationCategory) {
+            'dokumen_komentar' => 'bi-file-earmark-text',
+            'supervisi_penilaian', 'supervisi_komentar', 'supervisi_tindak_lanjut' => 'bi-clipboard-check',
+            'supervisi_jadwal', 'supervisi_status', 'agenda_kegiatan' => 'bi-calendar-event',
+            'profil_diperbarui' => 'bi-person-vcard',
+            default => 'bi-bell',
+            };
+            $guruNotificationUnread = $guruNotification->read_at === null;
+            $guruNotificationMessage = (string) data_get($guruNotificationData, 'message', '');
 
-                if (str_starts_with(strtolower($guruNotificationMessage), 'admin ')) {
-                    $guruNotificationMessage = 'Pihak sekolah'.substr($guruNotificationMessage, 5);
-                }
+            if (str_starts_with(strtolower($guruNotificationMessage), 'admin ')) {
+            $guruNotificationMessage = 'Pihak sekolah'.substr($guruNotificationMessage, 5);
+            }
             @endphp
             <a href="{{ route('notifikasi.open', $guruNotification->id) }}"
                 class="d-flex align-items-start px-5 py-4 text-decoration-none guru-notification-item {{ $guruNotificationUnread ? 'bg-light-primary' : '' }}">

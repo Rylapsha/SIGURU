@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="auth-page">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <title>Login - Direktori Guru SMP Negeri 2 Purwakarta</title>
@@ -46,8 +47,8 @@
             position: relative;
             min-height: 680px;
             background-image: linear-gradient(135deg,
-                rgba(8, 47, 107, 0.88),
-                rgba(30, 100, 190, 0.70)),
+                rgba(13, 18, 58, 0.88),
+                rgba(40, 44, 124, 0.76)),
             url('{{ asset(' images/sekolah.jpg') }}');
             background-size: cover;
             background-position: center;
@@ -470,9 +471,10 @@
             }
         }
     </style>
+    @include('layouts.partials.design-system-styles')
 </head>
 
-<body>
+<body class="auth-page">
 
     <div class="login-container">
 

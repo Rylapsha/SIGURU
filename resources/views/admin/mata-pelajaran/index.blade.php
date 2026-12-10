@@ -36,7 +36,7 @@
                     class="d-flex align-items-center"
                     style="width: 100%; max-width: 350px;">
 
-                    <div class="input-group">
+                    <div class="input-group align-items-center">
                         <input
                             type="search"
                             name="cari"
@@ -46,7 +46,7 @@
 
                         <button
                             type="submit"
-                            class="btn btn-light-primary"
+                            class="btn btn-icon btn-light-primary ms-2"
                             aria-label="Cari mata pelajaran"
                             title="Cari mata pelajaran">
                             <i class="bi bi-search"></i>

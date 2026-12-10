@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\DisplayName;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -44,5 +45,10 @@ class Guru extends Authenticatable
     public function getRoleLabelAttribute(): string
     {
         return 'Guru';
+    }
+
+    public function getNamaTanpaGelarAttribute(): string
+    {
+        return DisplayName::withoutTitles($this->nama_lengkap);
     }
 }

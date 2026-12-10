@@ -637,9 +637,12 @@ $jumlahJadwalMendatang = isset($jadwalMendatang)
                         ? \Illuminate\Support\Str::substr($jadwal->jam, 0, 5) . ' WIB'
                         : 'Waktu belum ditentukan';
 
-                        $agendaPengisi = $jadwal->nama_lengkap
+                        $agendaNama = $jadwal->nama_lengkap
                         ?? $jadwal->guru->nama_lengkap
                         ?? null;
+                        $agendaPengisi = $agendaNama
+                        ? \App\Support\DisplayName::withoutTitles($agendaNama)
+                        : null;
 
                         $agendaLokasi = $jadwal->lokasi ?? null;
                         $agendaKeterangan = $jadwal->keterangan ?? null;

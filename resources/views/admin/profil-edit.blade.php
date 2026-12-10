@@ -11,7 +11,7 @@
 
     <div class="mb-6">
         <h2 class="fw-bold text-gray-900 mb-1">Edit Profil</h2>
-        <div class="text-muted fs-6">Perbarui tanggal lahir Anda.</div>
+        <div class="text-muted fs-6">Perbarui informasi profil Anda.</div>
     </div>
 
     <div class="card dashboard-panel">
@@ -26,7 +26,7 @@
                 <div class="row g-4 mb-5">
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">Nama Lengkap</label>
-                        <div class="form-control bg-light">{{ $admin->guru?->nama_lengkap ?: ($admin->nama_lengkap ?: $admin->username) }}</div>
+                        <div class="form-control bg-light">{{ $admin->guru?->nama_tanpa_gelar ?: ($admin->nama_lengkap ? $admin->nama_tanpa_gelar : $admin->username) }}</div>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">NIP</label>
@@ -58,7 +58,7 @@
                     @error('tanggal_lahir')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
-                    <div class="form-text">Kosongkan jika tanggal lahir belum ingin diisi.</div>
+
                 </div>
 
                 <div class="d-flex justify-content-end gap-2">

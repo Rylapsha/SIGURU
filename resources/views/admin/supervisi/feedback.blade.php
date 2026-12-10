@@ -56,7 +56,6 @@
                             @error('skor')
                             <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
-                            <div id="skor-rentang" class="form-text">Masukkan bilangan bulat dari 0 sampai 100.</div>
                             <div id="skor-predikat" class="form-text fw-semibold mt-2" aria-live="polite">Masukkan nilai untuk melihat predikat.</div>
                         </div>
                     </div>

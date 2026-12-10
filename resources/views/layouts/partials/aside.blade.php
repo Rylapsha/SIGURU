@@ -165,7 +165,7 @@
                             class="menu-link border-0 bg-transparent w-100 text-start">
 
                             <span class="menu-icon">
-                                <i class="bi bi-box-arrow-right"></i>
+                                <i class="bi bi-box-arrow-right fs-3"></i>
                             </span>
 
                             <span class="menu-title">Logout</span>

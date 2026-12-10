@@ -883,6 +883,7 @@ License: For each use you must have a valid license purchased only from above li
             opacity: 0.75;
         }
     </style>
+    @include('layouts.partials.design-system-styles')
 </head>
 <!--end::Head-->
 <!--begin::Body-->
@@ -1002,14 +1003,14 @@ License: For each use you must have a valid license purchased only from above li
     </script>
     <style>
         :root {
-            --siguru-bg: #e9eef5;
+            --siguru-bg: #f4f7ff;
             --siguru-surface: #ffffff;
-            --siguru-surface-alt: #edf5ff;
-            --siguru-border: #dfeeff;
-            --siguru-text: #1d3557;
-            --siguru-muted: #59749a;
-            --siguru-primary: #2f6eea;
-            --siguru-primary-soft: rgba(47, 110, 234, 0.12);
+            --siguru-surface-alt: #e8efff;
+            --siguru-border: #c5d4ff;
+            --siguru-text: #0d123a;
+            --siguru-muted: #3c4596;
+            --siguru-primary: #282c7c;
+            --siguru-primary-soft: #e8efff;
         }
 
         body {
@@ -1029,7 +1030,7 @@ License: For each use you must have a valid license purchased only from above li
         }
 
         #kt_aside.aside-light .aside-logo {
-            background: #fff !important;
+            background: var(--siguru-primary) !important;
         }
 
         #kt_aside.aside-light .menu-title,
@@ -1048,16 +1049,16 @@ License: For each use you must have a valid license purchased only from above li
         #kt_aside.aside-light .menu-link.active,
         #kt_aside.aside-light .menu-link:hover {
             background: var(--siguru-primary-soft) !important;
-            color: var(--siguru-primary) !important;
-            box-shadow: inset 0 0 0 1px rgba(47, 110, 234, 0.08);
+            color: var(--siguru-text) !important;
+            box-shadow: none;
         }
 
         #kt_aside.aside-light .menu-icon {
-            color: var(--siguru-primary) !important;
+            color: var(--siguru-royal) !important;
         }
 
         #kt_aside.aside-light .separator {
-            border-color: rgba(47, 110, 234, 0.15) !important;
+            border-color: var(--siguru-border) !important;
         }
 
         #kt_page_content .table thead th {
@@ -1122,8 +1123,8 @@ License: For each use you must have a valid license purchased only from above li
 }
 
 #kt_aside.aside-light .aside-logo {
-    background-color: #2f6eea !important;
-    border-bottom: 1px solid #2459c4;
+    background-color: var(--siguru-primary) !important;
+    border-bottom: 1px solid var(--siguru-deep-blue);
 }
 
 #kt_aside .aside-logo .aside-toggle {
@@ -1154,13 +1155,13 @@ License: For each use you must have a valid license purchased only from above li
 
 /* Menu aktif */
 #kt_aside .menu-item .menu-link.active {
-    background-color: rgba(47, 110, 234, 0.12) !important;
+    background-color: var(--siguru-primary-soft) !important;
     border-radius: 8px !important;
 }
 
 /* Menu saat diarahkan */
 #kt_aside .menu-item .menu-link:hover {
-    background-color: rgba(47, 110, 234, 0.12) !important;
+    background-color: var(--siguru-primary-soft) !important;
     border-radius: 8px !important;
 }
 

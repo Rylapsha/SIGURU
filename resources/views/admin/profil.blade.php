@@ -38,9 +38,9 @@
                                 <label
                                     for="adminFoto"
                                     class="position-absolute d-flex align-items-center justify-content-center"
-                                    style="width: 38px; height: 38px; bottom: 5px; right: 5px; cursor: pointer; border: 3px solid #fff; border-radius: 50%; background: #52a8f8; box-shadow: 0 2px 6px rgba(0,0,0,0.15);"
+                                    style="width: 38px; height: 38px; bottom: 5px; right: 5px; cursor: pointer; border: 3px solid #fff; border-radius: 50%; background: var(--siguru-brand); box-shadow: 0 2px 6px rgba(13,18,58,0.15);"
                                     title="Ganti Foto">
-                                    <i class="bi bi-camera-fill fs-5 text-dark"></i>
+                                    <i class="bi bi-camera-fill fs-5 text-white"></i>
                                 </label>
                                 <input
                                     type="file"
@@ -71,7 +71,7 @@
                                                 <i class="bi bi-person-vcard fs-5 text-gray me-2"></i>
                                                 Nama Lengkap
                                             </td>
-                                            <td class="text-gray-800">{{ $admin->guru?->nama_lengkap ?: ($admin->nama_lengkap ?: $admin->username) }}</td>
+                                            <td class="text-gray-800">{{ $admin->guru?->nama_tanpa_gelar ?: ($admin->nama_lengkap ? $admin->nama_tanpa_gelar : $admin->username) }}</td>
                                         </tr>
                                         <tr>
                                             <td class="text-muted">

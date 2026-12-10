@@ -251,27 +251,33 @@
                 class="d-flex align-items-center gap-2 flex-wrap mb-0"
                 id="filter-mata-pelajaran-form">
 
-                <div class="position-relative">
+                <div class="input-group align-items-center" style="width: 320px;">
                     <input
                         type="search"
                         name="search"
                         value="{{ request('search') }}"
-                        class="form-control form-control-sm"
-                        style="width: 220px;"
+                        class="form-control form-control-solid"
+                        aria-label="Cari dokumen"
                         placeholder="Cari dokumen...">
+                    <button
+                        type="submit"
+                        class="btn btn-icon btn-light-primary btn ms-2"
+                        aria-label="Cari dokumen"
+                        title="Cari">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                    </button>
                 </div>
 
                 <div class="position-relative d-inline-block" id="document-filter">
 
                     <button
                         type="button"
-                        class="btn btn-light-primary btn-sm d-flex align-items-center gap-2"
+                        class="btn btn-icon btn-light-primary btn"
                         id="filter-toggle"
+                        aria-label="Filter dokumen"
                         aria-expanded="false">
 
                         <i class="bi bi-funnel"></i>
-                        <span>Filter</span>
-                        <i class="bi bi-chevron-down"></i>
                     </button>
 
                     <div
@@ -915,9 +921,9 @@
                     }
 
                     const currentFiles = Array.from(fileInput.files || []);
-                    const selectionChanged = currentFiles.length < files.length
-                        || (!selectedMoreThanFive && currentFiles.length !== files.length)
-                        || files.some(function(file, index) {
+                    const selectionChanged = currentFiles.length < files.length ||
+                        (!selectedMoreThanFive && currentFiles.length !== files.length) ||
+                        files.some(function(file, index) {
                             return currentFiles[index] !== file;
                         });
 

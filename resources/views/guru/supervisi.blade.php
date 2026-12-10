@@ -244,15 +244,15 @@
             </h3>
 
             <form action="{{ route('guru.supervisi') }}" method="GET" class="d-flex align-items-center gap-2 flex-wrap">
-                <div class="input-group" style="width: min(320px, 70vw);">
+                <div class="input-group align-items-center" style="width: min(320px, 70vw);">
                     <input
                         type="search"
                         name="cari"
-                        class="form-control form-control-solid"
-                        placeholder="Cari mata pelajaran atau supervisor..."
-                        aria-label="Cari mata pelajaran atau supervisor"
+                        class="form-control form-control-solid "
+                        placeholder="Cari riwayat supervisi..."
+                        aria-label="Cari riwayat supervisi"
                         value="{{ request('cari') }}">
-                    <button type="submit" class="btn btn-light-primary" aria-label="Cari riwayat supervisi" title="Cari">
+                    <button type="submit" class="btn btn-icon btn-light-primary btn ms-2" aria-label="Cari riwayat supervisi" title="Cari">
                         <i class="bi bi-search"></i>
                     </button>
                 </div>
@@ -260,14 +260,11 @@
                 <div class="dropdown">
                     <button
                         type="button"
-                        class="btn btn-light-primary btn-sm d-flex align-items-center gap-2"
+                        class="btn btn-icon btn-light-primary btn"
                         data-bs-toggle="dropdown"
                         data-bs-auto-close="outside"
-                        aria-label="Filter riwayat supervisi"
-                        title="Filter riwayat supervisi">
+                        aria-label="Filter riwayat supervisi">
                         <i class="bi bi-funnel"></i>
-                        <span>Filter</span>
-                        <i class="bi bi-chevron-down"></i>
                     </button>
 
                     <div class="dropdown-menu dropdown-menu-end p-4 shadow-sm" id="guru-supervisi-filter-menu" style="width: 300px; max-width: calc(100vw - 40px);">
@@ -278,7 +275,7 @@
                             <select id="guru-filter-mata-pelajaran" name="mata_pelajaran" class="form-select form-select-solid">
                                 <option value="">Semua Mata Pelajaran</option>
                                 @foreach ($daftarMataPelajaran as $mapel)
-                                <option value="{{ $mapel }}" @selected(request('mata_pelajaran') === $mapel)>
+                                <option value="{{ $mapel }}" @selected(request('mata_pelajaran')===$mapel)>
                                     {{ $mapel }}
                                 </option>
                                 @endforeach
@@ -290,7 +287,7 @@
                             <select id="guru-filter-semester" name="semester" class="form-select form-select-solid">
                                 <option value="">Semua Semester</option>
                                 @foreach ($semesters as $semester)
-                                <option value="{{ $semester }}" @selected(request('semester') === $semester)>
+                                <option value="{{ $semester }}" @selected(request('semester')===$semester)>
                                     {{ $semester }}
                                 </option>
                                 @endforeach

@@ -24,7 +24,7 @@ $jumlahSupervisiMendatang = isset($agendaMendatang)
                 <h2 class="fw-lighter dashboard-welcome">
                     Selamat Datang
                     <span class="fw-bolder">
-                        {{ Auth::user()->nama_lengkap ?? 'Guru' }}
+                        {{ Auth::user()->nama_tanpa_gelar ?: 'Guru' }}
                     </span>
                 </h2>
             </div>
@@ -243,7 +243,8 @@ $jumlahSupervisiMendatang = isset($agendaMendatang)
                         @forelse(($agendaMendatang ?? collect()) as $agenda)
 
                         @php
-                        $agendaLabel = ($agenda->jenis ?? 'supervisi') === 'supervisi'
+                        $agendaIsSupervisi = ($agenda->jenis ?? null) === 'supervisi';
+                        $agendaLabel = $agendaIsSupervisi
                         ? 'Supervisi Guru'
                         : ($agenda->judul ?? 'Kegiatan');
 
@@ -253,15 +254,21 @@ $jumlahSupervisiMendatang = isset($agendaMendatang)
 
                         $agendaLokasi = $agenda->lokasi ?? null;
                         $agendaKeterangan = $agenda->keterangan ?? null;
-                        $agendaPengisi = $agenda->nama_supervisor ?? $agenda->nama_lengkap ?? null;
+$agendaNama = $agenda->nama_supervisor ?? $agenda->nama_lengkap ?? null;
+$agendaPengisi = $agendaNama
+? \App\Support\DisplayName::withoutTitles($agendaNama)
+: null;
                         @endphp
 
                         @if(!$loop->first)
                         <div class="separator separator-dashed my-5"></div>
                         @endif
 
-                        <a href="{{ route('guru.supervisi') }}"
-                            class="dashboard-agenda-item">
+                        @if($agendaIsSupervisi)
+                        <a href="{{ route('guru.supervisi') }}" class="dashboard-agenda-item">
+                        @else
+                        <div class="dashboard-agenda-item">
+                        @endif
 
                             <div class="dashboard-agenda-date">
                                 <span class="dashboard-agenda-day">
@@ -284,7 +291,7 @@ $jumlahSupervisiMendatang = isset($agendaMendatang)
                                     {{ $agendaJam }}
                                 </span>
 
-                                @if(($agenda->jenis ?? 'supervisi') === 'supervisi')
+                                @if($agendaIsSupervisi)
                                 @if($agenda->mata_pelajaran)
                                 <span class="dashboard-muted fs-7 d-block mb-1">
                                     <i class="bi bi-book me-1"></i>
@@ -316,7 +323,11 @@ $jumlahSupervisiMendatang = isset($agendaMendatang)
 
                             </div>
 
+                        @if($agendaIsSupervisi)
                         </a>
+                        @else
+                        </div>
+                        @endif
 
                         @empty
                         <div class="dashboard-muted text-center py-8">
@@ -636,7 +647,7 @@ $jumlahSupervisiMendatang = isset($agendaMendatang)
         background: linear-gradient(180deg, #2478ed 0%, #71a9ff 100%);
     }
 
-    .dashboard-agenda-item:hover {
+    a.dashboard-agenda-item:hover {
         color: inherit;
         background: var(--bs-secondary-bg, #f5f9ff);
     }
@@ -718,7 +729,7 @@ $jumlahSupervisiMendatang = isset($agendaMendatang)
         background: #252d41;
     }
 
-    [data-bs-theme="dark"] .dashboard-agenda-item:hover {
+    [data-bs-theme="dark"] a.dashboard-agenda-item:hover {
         background: #252538;
     }
 

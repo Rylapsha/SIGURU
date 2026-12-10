@@ -31,7 +31,7 @@
                                 aria-expanded="false"
                                 aria-label="Pilih guru">
                                 <span class="custom-select-value">
-                                    {{ old('guru_id') ? ($guru->firstWhere('id', old('guru_id'))?->nama_lengkap ?? 'Pilih guru') : 'Pilih guru' }}
+                                    {{ old('guru_id') ? \App\Support\DisplayName::withoutTitles($guru->firstWhere('id', old('guru_id'))?->nama_lengkap, 'Pilih guru') : 'Pilih guru' }}
                                 </span>
                                 <i class="bi bi-chevron-down ms-auto"></i>
                             </button>
@@ -48,9 +48,9 @@
                                 <button type="button"
                                     class="custom-select-option {{ old('guru_id') == $item->id ? 'selected' : '' }}"
                                     data-value="{{ $item->id }}"
-                                    data-label="{{ $item->nama_lengkap }}"
+                                    data-label="{{ \App\Support\DisplayName::withoutTitles($item->nama_lengkap) }}"
                                     data-mapels='@json($mapels)'>
-                                    <span>{{ $item->nama_lengkap }}</span>
+                                    <span>{{ \App\Support\DisplayName::withoutTitles($item->nama_lengkap) }}</span>
                                 </button>
                                 @endforeach
                             </div>

@@ -63,7 +63,7 @@ $headerUser = auth()->user();
                         <span class="header-site-title-wrap">
                             <span class="header-site-title"
                                 title="Sistem informasi direktori guru SMP Negeri 2 Purwakarta">
-                                Sistem informasi direktori guru | SMP Negeri 2 Purwakarta
+                                Sistem informasi direktori guru <span class="header-site-separator" aria-hidden="true">|</span>SMP Negeri 2 Purwakarta
                             </span>
                         </span>
                     </h1>
@@ -127,7 +127,7 @@ $headerUser = auth()->user();
                                         px-5 py-3">
 
                                 <span class="fw-bolder fs-5">
-                                    {{ auth()->user()->nama_lengkap }}
+                                    {{ $headerUser->nama_tanpa_gelar ?: $headerUser->nama_lengkap }}
                                 </span>
 
                                 @if (! ($headerUser instanceof \App\Models\Guru))

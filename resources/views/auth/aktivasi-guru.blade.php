@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="auth-page">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <title>Aktivasi Akun Guru - SIGURU</title>
     <style>
@@ -40,7 +41,7 @@
             min-height: 680px;
             padding: 50px;
             color: #fff;
-            background: linear-gradient(135deg, rgba(8, 47, 107, .94), rgba(30, 100, 190, .86));
+            background: linear-gradient(135deg, rgba(13, 18, 58, .94), rgba(40, 44, 124, .86));
         }
 
         .school-logo-area { display: flex; align-items: center; gap: 16px; margin-bottom: 45px; }
@@ -90,9 +91,10 @@
             .form-title { font-size: 25px; }
         }
     </style>
+    @include('layouts.partials.design-system-styles')
 </head>
 
-<body>
+<body class="auth-page">
     <main class="activation-container">
         <section class="school-panel">
             <div>
@@ -117,7 +119,7 @@
                 <p class="form-description">Masukkan NIP dan kode aktivasi 5 karakter dari pihak sekolah. Jika benar, Anda akan diarahkan untuk membuat password.</p>
                 @else
                 <h2 class="form-title">Buat Password Baru</h2>
-                <p class="form-description">Kode berhasil diverifikasi untuk {{ $guru->nama_lengkap }} (NIP {{ $guru->nip }}). Buat password untuk akun Anda.</p>
+                <p class="form-description">Kode berhasil diverifikasi untuk {{ $guru->nama_tanpa_gelar }} (NIP {{ $guru->nip }}). Buat password untuk akun Anda.</p>
                 @endif
 
                 @if ($errors->any())

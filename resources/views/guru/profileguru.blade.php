@@ -47,7 +47,7 @@
                                             width:150px;
                                             height:150px;
                                         ">
-                                    {{ strtoupper(substr($guru->nama_lengkap, 0, 1)) }}
+                                    {{ strtoupper(substr($guru->nama_tanpa_gelar, 0, 1)) }}
                                 </div>
 
                                 @endif
@@ -76,11 +76,11 @@
                                         cursor: pointer;
                                         border: 3px solid #fff;
                                         border-radius: 50%;
-                                        background: #52a8f8;
-                                        box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+                                        background: var(--siguru-brand);
+                                        box-shadow: 0 2px 6px rgba(13,18,58,0.15);
                                     "
                                     title="Ganti Foto">
-                                    <i class="bi bi-camera-fill fs-5 text-dark"></i>
+                                    <i class="bi bi-camera-fill fs-5 text-white"></i>
                                 </label>
                                 <input
                                     type="file"
@@ -125,7 +125,7 @@
                                                 Nama Lengkap
                                             </td>
                                             <td class="text-gray-800">
-                                                {{ $guru->nama_lengkap ?? '-' }}
+                                                {{ $guru->nama_tanpa_gelar ?: '-' }}
                                             </td>
                                         </tr>
 

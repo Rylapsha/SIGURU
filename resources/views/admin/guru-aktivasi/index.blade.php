@@ -5,156 +5,156 @@
 
 @section('content')
 <div class="container-fluid py-5">
-<section class="card dashboard-panel activation-guru-panel">
-    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <h2 class="card-title m-0">Status Aktivasi Akun Guru</h2>
+    <section class="card dashboard-panel activation-guru-panel">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <h2 class="card-title m-0">Status Aktivasi Akun Guru</h2>
 
-        <div class="activation-guru-toolbar">
-            @if ($jumlahBelumAktif > 0)
-            <form method="POST" action="{{ route('admin.aktivasi-guru.export') }}" class="m-0">
-                @csrf
-                <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-file-earmark-spreadsheet me-2"></i>
-                    Buat kode aktivasi semua guru
-                </button>
-            </form>
-            @endif
-
-            <form method="GET" action="{{ route('admin.aktivasi-guru.index') }}" class="activation-guru-search-filter">
-                <label for="activation-guru-search" class="visually-hidden">Cari nama atau NIP guru</label>
-                <div class="input-group activation-guru-search">
-                    <input id="activation-guru-search" type="search" name="search" value="{{ $search }}"
-                        class="form-control form-control-solid" placeholder="Cari nama atau NIP guru..."
-                        aria-label="Cari nama atau NIP guru">
-                    <button type="submit" class="btn btn-light-primary" aria-label="Cari guru" title="Cari guru">
-                        <i class="bi bi-search"></i>
+            <div class="activation-guru-toolbar">
+                @if ($jumlahBelumAktif > 0)
+                <form method="POST" action="{{ route('admin.aktivasi-guru.export') }}" class="m-0">
+                    @csrf
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-file-earmark-spreadsheet me-2"></i>
+                        Buat kode aktivasi semua guru
                     </button>
-                </div>
+                </form>
+                @endif
 
-                <div class="dropdown activation-guru-filter">
-                    <button type="button" class="btn btn-light btn-icon" data-bs-toggle="dropdown"
-                        data-bs-auto-close="outside" aria-label="Filter status akun" title="Filter status akun">
-                        <i class="bi bi-funnel fs-4"></i>
-                        <span class="visually-hidden">Filter</span>
-                    </button>
+                <form method="GET" action="{{ route('admin.aktivasi-guru.index') }}" class="activation-guru-search-filter">
+                    <label for="activation-guru-search" class="visually-hidden">Cari nama atau NIP guru</label>
+                    <div class="input-group activation-guru-search align-items-center">
+                        <input id="activation-guru-search" type="search" name="search" value="{{ $search }}"
+                            class="form-control form-control-solid" placeholder="Cari nama atau NIP guru..."
+                            aria-label="Cari nama atau NIP guru">
+                        <button type="submit" class="btn btn-icon btn-light-primary ms-2" aria-label="Cari guru" title="Cari guru">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
 
-                    <div class="dropdown-menu dropdown-menu-end p-4 shadow-sm activation-guru-filter-menu">
-                        <div class="fw-bold text-gray-800 mb-3">Filter Status Akun</div>
-                        <label for="activation-guru-status" class="form-label fw-semibold">Status akun</label>
-                        <select id="activation-guru-status" name="status" class="form-select form-select-solid mb-3">
-                            <option value="" @selected($status === '')>Semua status</option>
-                            <option value="belum_aktif" @selected($status === 'belum_aktif')>Belum diaktivasi</option>
-                            <option value="aktif" @selected($status === 'aktif')>Sudah diaktivasi</option>
-                            <option value="admin" @selected($status === 'admin')>Pejabat Sekolah</option>
-                        </select>
+                    <div class="dropdown activation-guru-filter">
+                        <button type="button" class="btn btn-light btn-icon" data-bs-toggle="dropdown"
+                            data-bs-auto-close="outside" aria-label="Filter status akun" title="Filter status akun">
+                            <i class="bi bi-funnel fs-4"></i>
+                            <span class="visually-hidden">Filter</span>
+                        </button>
 
-                        <div class="d-flex gap-2">
-                            <a href="{{ route('admin.aktivasi-guru.index', $search !== '' ? ['search' => $search] : []) }}"
-                                class="btn btn-light btn-sm flex-grow-1">Reset Filter</a>
-                            <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Terapkan</button>
+                        <div class="dropdown-menu dropdown-menu-end p-4 shadow-sm activation-guru-filter-menu">
+                            <div class="fw-bold text-gray-800 mb-3">Filter Status Akun</div>
+                            <label for="activation-guru-status" class="form-label fw-semibold">Status akun</label>
+                            <select id="activation-guru-status" name="status" class="form-select form-select-solid mb-3">
+                                <option value="" @selected($status==='' )>Semua status</option>
+                                <option value="belum_aktif" @selected($status==='belum_aktif' )>Belum diaktivasi</option>
+                                <option value="aktif" @selected($status==='aktif' )>Sudah diaktivasi</option>
+                                <option value="admin" @selected($status==='admin' )>Pejabat Sekolah</option>
+                            </select>
+
+                            <div class="d-flex gap-2">
+                                <a href="{{ route('admin.aktivasi-guru.index', $search !== '' ? ['search' => $search] : []) }}"
+                                    class="btn btn-light btn-sm flex-grow-1">Reset Filter</a>
+                                <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Terapkan</button>
+                            </div>
                         </div>
                     </div>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
-    </div>
 
-    <div class="card-body pt-0">
-        @if (session('error'))
-        <div class="alert alert-danger mb-5">{{ session('error') }}</div>
-        @endif
+        <div class="card-body pt-0">
+            @if (session('error'))
+            <div class="alert alert-danger mb-5">{{ session('error') }}</div>
+            @endif
 
-        @if ($gurus->isEmpty())
-        <div class="text-center text-muted py-10">
-            {{ $search !== '' || $status !== '' ? 'Tidak ada guru yang cocok dengan pencarian atau filter status.' : 'Belum ada data guru.' }}
-        </div>
-        @else
-        <div class="table-responsive">
-            <table class="table align-middle table-row-dashed fs-6 gy-5 mb-0">
-                <thead>
-                    <tr class="text-start text-muted fw-bold fs-7 text-uppercase">
-                        <th>Nama Lengkap</th>
-                        <th>NIP</th>
-                        <th>Status Akun</th>
-                        <th>Status Kode</th>
-                        <th class="text-end">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody class="fw-semibold text-gray-700">
-                    @foreach ($gurus as $guru)
-                    @php
+            @if ($gurus->isEmpty())
+            <div class="text-center text-muted py-10">
+                {{ $search !== '' || $status !== '' ? 'Tidak ada guru yang cocok dengan pencarian atau filter status.' : 'Belum ada data guru.' }}
+            </div>
+            @else
+            <div class="table-responsive">
+                <table class="table align-middle table-row-dashed fs-6 gy-5 mb-0">
+                    <thead>
+                        <tr class="text-start text-muted fw-bold fs-7 text-uppercase">
+                            <th>Nama Lengkap</th>
+                            <th>NIP</th>
+                            <th>Status Akun</th>
+                            <th>Status Kode</th>
+                            <th class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="fw-semibold text-gray-700">
+                        @foreach ($gurus as $guru)
+                        @php
                         $adminRole = $adminRoleByNip[$guru->nip] ?? null;
-                    @endphp
-                    <tr>
-                        <td>{{ $guru->nama_lengkap }}</td>
-                        <td>{{ $guru->nip }}</td>
-                        <td>
-                            @if ($adminRole)
-                            <span class="badge badge-light-primary">{{ \App\Models\Admin::roleLabelFor($adminRole) }}</span>
-                            @elseif ($guru->is_active)
-                            <span class="badge badge-light-success">Sudah diaktivasi</span>
-                            @else
-                            <span class="badge badge-light-warning">Belum diaktivasi</span>
-                            @endif
-                        </td>
-                        <td>
-                            @if ($adminRole)
-                            <span class="text-muted">&mdash;</span>
-                            @elseif ($guru->activation)
-                            <span class="badge badge-light-success">Sudah dibuat</span>
-                            <div class="text-muted fs-7 mt-1">
-                                @if ($guru->activation->expires_at->isPast())
-                                Kode kedaluwarsa
+                        @endphp
+                        <tr>
+                            <td>{{ $guru->nama_tanpa_gelar }}</td>
+                            <td>{{ $guru->nip }}</td>
+                            <td>
+                                @if ($adminRole)
+                                <span class="badge badge-light-primary">{{ \App\Models\Admin::roleLabelFor($adminRole) }}</span>
+                                @elseif ($guru->is_active)
+                                <span class="badge badge-light-success">Sudah diaktivasi</span>
                                 @else
-                                Berlaku sampai {{ $guru->activation->expires_at->timezone('Asia/Jakarta')->format('d/m/Y H:i') }}
+                                <span class="badge badge-light-warning">Belum diaktivasi</span>
                                 @endif
-                                &middot; Percobaan {{ $guru->activation->attempts }}/5
-                            </div>
-                            @elseif ($guru->is_active)
-                            <span class="badge badge-light-success">Sudah dibuat</span>
-                            @else
-                            <span class="badge badge-light-secondary">Belum dibuat</span>
-                            @endif
-                        </td>
-                        <td class="text-end">
-                            @if ($adminRole)
-                            <span class="text-muted">&mdash;</span>
-                            @elseif ($guru->is_active)
-                            <form method="POST" action="{{ route('admin.aktivasi-guru.deactivate', $guru) }}"
-                                class="d-inline" data-deactivate-guru-form>
-                                @csrf
-                                <button type="button" class="btn btn-sm btn-light-danger" data-deactivate-guru-button>
-                                    <i class="bi bi-person-x me-1"></i>Nonaktifkan Akun
-                                </button>
-                            </form>
-                            @else
-                            <form method="POST" action="{{ route('admin.aktivasi-guru.export-one', $guru) }}">
-                                @csrf
-                                <button type="submit" class="btn btn-sm btn-light-primary">
-                                    <i class="bi bi-download me-1"></i>
-                                    @if ($guru->activation && $guru->activation->expires_at->isPast())
-                                    Reset Kode & Ekspor
-                                    @elseif ($guru->activation)
-                                    Buat Ulang & Ekspor
+                            </td>
+                            <td>
+                                @if ($adminRole)
+                                <span class="text-muted">&mdash;</span>
+                                @elseif ($guru->activation)
+                                <span class="badge badge-light-success">Sudah dibuat</span>
+                                <div class="text-muted fs-7 mt-1">
+                                    @if ($guru->activation->expires_at->isPast())
+                                    Kode kedaluwarsa
                                     @else
-                                    Buat Kode & Ekspor
+                                    Berlaku sampai {{ $guru->activation->expires_at->timezone('Asia/Jakarta')->format('d/m/Y H:i') }}
                                     @endif
-                                </button>
-                            </form>
-                            @endif
-                        </td>
-                    </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
+                                    &middot; Percobaan {{ $guru->activation->attempts }}/5
+                                </div>
+                                @elseif ($guru->is_active)
+                                <span class="badge badge-light-success">Sudah dibuat</span>
+                                @else
+                                <span class="badge badge-light-secondary">Belum dibuat</span>
+                                @endif
+                            </td>
+                            <td class="text-end">
+                                @if ($adminRole)
+                                <span class="text-muted">&mdash;</span>
+                                @elseif ($guru->is_active)
+                                <form method="POST" action="{{ route('admin.aktivasi-guru.deactivate', $guru) }}"
+                                    class="d-inline" data-deactivate-guru-form>
+                                    @csrf
+                                    <button type="button" class="btn btn-sm btn-light-danger" data-deactivate-guru-button>
+                                        <i class="bi bi-person-x me-1"></i>Nonaktifkan Akun
+                                    </button>
+                                </form>
+                                @else
+                                <form method="POST" action="{{ route('admin.aktivasi-guru.export-one', $guru) }}">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm btn-light-primary">
+                                        <i class="bi bi-download me-1"></i>
+                                        @if ($guru->activation && $guru->activation->expires_at->isPast())
+                                        Reset Kode
+                                        @elseif ($guru->activation)
+                                        Buat Ulang Kode
+                                        @else
+                                        Buat Kode
+                                        @endif
+                                    </button>
+                                </form>
+                                @endif
+                            </td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
 
-        <div class="d-flex flex-column align-items-center mt-5">
-            @include('partials.table-pagination', ['paginator' => $gurus])
+            <div class="d-flex flex-column align-items-center mt-5">
+                @include('partials.table-pagination', ['paginator' => $gurus])
+            </div>
+            @endif
         </div>
-        @endif
-    </div>
-</section>
+    </section>
 </div>
 @endsection
 

@@ -38,7 +38,7 @@
                 <div class="col-md-6">
                     <div class="border rounded-3 bg-light p-4 h-100">
                         <div class="text-muted fs-7 mb-2">Guru</div>
-                        <div class="fw-semibold text-gray-800">{{ $item->nama_lengkap ?? 'Guru tidak ditemukan' }}</div>
+                        <div class="fw-semibold text-gray-800">{{ \App\Support\DisplayName::withoutTitles($item->nama_lengkap ?? null, 'Guru tidak ditemukan') }}</div>
                     </div>
                 </div>
 

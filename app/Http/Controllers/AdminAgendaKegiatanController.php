@@ -63,7 +63,6 @@ class AdminAgendaKegiatanController extends Controller
             'jam' => ['required', 'date_format:H:i'],
             'lokasi' => ['required', 'string', 'max:255'],
             'keterangan' => ['nullable', 'string', 'max:1000'],
-            'status' => ['required', 'string', 'max:50'],
         ], [
             'judul.required' => 'Judul kegiatan wajib diisi.',
             'judul.max' => 'Judul kegiatan maksimal 255 karakter.',
@@ -74,7 +73,6 @@ class AdminAgendaKegiatanController extends Controller
             'lokasi.required' => 'Lokasi kegiatan wajib diisi.',
             'lokasi.max' => 'Lokasi maksimal 255 karakter.',
             'keterangan.max' => 'Keterangan maksimal 1000 karakter.',
-            'status.required' => 'Status kegiatan wajib diisi.',
         ]);
 
         if ($validator->fails()) {
@@ -89,7 +87,7 @@ class AdminAgendaKegiatanController extends Controller
             'jam' => $request->jam ?: null,
             'lokasi' => $request->lokasi ? trim($request->lokasi) : null,
             'keterangan' => $request->keterangan ? trim($request->keterangan) : null,
-            'status' => trim($request->status ?: 'terjadwal'),
+            'status' => 'terjadwal',
         ]);
 
         $detailAgenda = 'Agenda kegiatan baru: "'.$agendaKegiatan->judul.'"';

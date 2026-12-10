@@ -475,7 +475,9 @@ class AdminSupervisiController extends Controller
                 $detail[] = 'catatan tindak lanjut';
             }
 
-            if ($detail !== []) {
+            if ($feedbackChanged && trim((string) ($feedbackBaru ?? '')) !== '') {
+                $pesan = 'Feedback supervisi ditambahkan';
+            } elseif ($detail !== []) {
                 $pesan = Admin::currentRoleLabel().' memperbarui '.implode(', ', $detail).' pada supervisi '.($supervisi->mata_pelajaran ?: '').'.';
             } else {
                 $pesan = 'Hasil supervisi '.($supervisi->mata_pelajaran ?: '').' telah diperbarui.';
