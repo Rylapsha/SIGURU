@@ -42,7 +42,7 @@ $headerUser = auth()->user();
         <!--end::Aside mobile toggle-->
 
         <!--begin::Wrapper-->
-        <div class="d-flex align-items-stretch justify-content-between flex-lg-grow-1">
+        <div id="kt_header_content" class="d-flex align-items-stretch justify-content-between flex-lg-grow-1">
 
             <!--begin::Navbar-->
             <div class="d-flex align-items-stretch" id="kt_header_nav">
@@ -60,10 +60,11 @@ $headerUser = auth()->user();
                                align-items-center my-1">
 
 
-                        @yield('page_title', 'Dashboard')
-
-                        <span class="h-20px border-1 border-gray-200
-                                     border-start ms-3 mx-2 me-1">
+                        <span class="header-site-title-wrap">
+                            <span class="header-site-title"
+                                title="Sistem informasi direktori guru SMP Negeri 2 Purwakarta">
+                                Sistem informasi direktori guru | SMP Negeri 2 Purwakarta
+                            </span>
                         </span>
                     </h1>
                 </div>
@@ -71,7 +72,7 @@ $headerUser = auth()->user();
             <!--end::Toolbar title-->
 
             <!--begin::Toolbar wrapper-->
-            <div class="d-flex align-items-stretch flex-shrink-0">
+            <div id="kt_header_toolbar" class="d-flex align-items-stretch flex-shrink-0">
 
                 <!--begin::Theme mode-->
                 <div class="d-flex align-items-center ms-1 ms-lg-3" style="display: none !important;">
@@ -176,7 +177,7 @@ $headerUser = auth()->user();
                 <!--end::User menu-->
 
                 <!--begin::Header menu toggle-->
-                <div class="d-flex align-items-center d-lg-none
+                <div id="kt_header_menu_mobile_toggle_wrapper" class="d-flex align-items-center d-lg-none
                             ms-2 me-n3"
                     title="Tampilkan menu header">
 
@@ -211,6 +212,39 @@ $headerUser = auth()->user();
 
 </div>
 <!--end::Header-->
+
+<style>
+    #kt_header .header-site-title-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 0;
+        max-width: min(65vw, 680px);
+    }
+
+    #kt_header .header-site-title {
+        display: block;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    #kt_header .header-site-separator {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    @media (max-width: 575.98px) {
+        #kt_header .header-site-title-wrap {
+            max-width: 58vw;
+        }
+
+        #kt_header .header-site-title {
+            font-size: 0.75rem;
+        }
+    }
+</style>
 
 {{-- Theme mode toggle SIGURU --}}
 <script>

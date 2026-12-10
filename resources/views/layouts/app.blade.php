@@ -10,13 +10,14 @@ Dribbble: www.dribbble.com/keenthemes
 Like: www.facebook.com/keenthemes
 License: For each use you must have a valid license purchased only from above link in order to legally use the theme for your project.
 -->
-<html lang="en">
+<html lang="id">
 <!--begin::Head-->
 
 <head>
     <base href="">
     <title>@yield('title', 'SIGURU - Direktori Guru SMP Negeri 2 Purwakarta')</title>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="canonical" href="https://preview.keenthemes.com/metronic8" />
     <!--begin::Fonts-->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />
@@ -43,16 +44,20 @@ License: For each use you must have a valid license purchased only from above li
         html,
         body {
             min-height: 100%;
+            width: 100%;
+            overflow-x: hidden;
         }
 
         body#kt_body {
             min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
             flex-direction: column;
         }
 
         #kt_body > .flex-root {
             min-height: 100vh;
+            min-height: 100dvh;
             width: 100%;
             display: flex;
             flex: 1 0 auto;
@@ -61,11 +66,13 @@ License: For each use you must have a valid license purchased only from above li
 
         #kt_body .page {
             min-height: 100vh;
+            min-height: 100dvh;
             flex: 1 0 auto;
         }
 
         #kt_wrapper {
             min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
             flex: 1 1 auto;
             flex-direction: column;
@@ -73,6 +80,7 @@ License: For each use you must have a valid license purchased only from above li
 
         #kt_page_content {
             flex: 1 0 auto;
+            min-width: 0;
         }
 
         #kt_footer {
@@ -80,6 +88,126 @@ License: For each use you must have a valid license purchased only from above li
             margin-top: auto;
             background-color: var(--siguru-bg);
             border-top: 1px solid #CFDCEB;
+            padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)) !important;
+        }
+
+        #kt_header {
+            box-sizing: border-box;
+            min-height: calc(70px + env(safe-area-inset-top));
+            padding-top: env(safe-area-inset-top);
+        }
+
+        #kt_header > .container-fluid {
+            min-height: 70px;
+            padding-right: max(1.5rem, env(safe-area-inset-right));
+            padding-left: max(1.5rem, env(safe-area-inset-left));
+        }
+
+        #kt_header_content,
+        #kt_toolbar_container,
+        #kt_header_toolbar,
+        #kt_header .page-title {
+            min-width: 0;
+        }
+
+        #kt_header_content {
+            flex: 1 1 auto;
+        }
+
+        #kt_toolbar_container {
+            flex: 1 1 auto;
+        }
+
+        #kt_header_toolbar {
+            flex: 0 0 auto;
+        }
+
+        #kt_header .header-page-title {
+            display: block;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        #kt_header_nav,
+        #kt_header_menu_mobile_toggle {
+            display: none !important;
+        }
+
+        #kt_header_menu_mobile_toggle_wrapper {
+            display: none !important;
+        }
+
+        #kt_page_content .table-responsive {
+            -webkit-overflow-scrolling: touch;
+        }
+
+        @media (max-width: 991.98px) {
+            #kt_header {
+                min-height: calc(64px + env(safe-area-inset-top));
+            }
+
+            #kt_header > .container-fluid {
+                min-height: 64px;
+                padding-right: max(0.75rem, env(safe-area-inset-right));
+                padding-left: max(0.75rem, env(safe-area-inset-left));
+                gap: 0.5rem;
+            }
+
+            #kt_toolbar_container {
+                width: auto;
+                padding: 0;
+            }
+
+            #kt_header .page-title {
+                flex: 1 1 auto;
+                margin: 0 !important;
+            }
+
+            #kt_header .page-title h1 {
+                width: 100%;
+                min-width: 0;
+                margin: 0 !important;
+                font-size: clamp(0.875rem, 4vw, 1rem) !important;
+            }
+
+            #kt_header .page-title h1 > .border-start {
+                display: none;
+            }
+
+            #kt_header_toolbar > div {
+                margin-left: 0 !important;
+            }
+
+            #kt_header_toolbar {
+                gap: 0.25rem;
+            }
+
+            #kt_header_user_menu_toggle > [data-kt-menu-trigger] {
+                display: flex;
+                width: 44px;
+                min-width: 44px;
+                height: 44px;
+                align-items: center;
+                justify-content: center;
+            }
+
+            #kt_header .btn-icon,
+            #kt_aside_mobile_toggle {
+                min-width: 44px;
+                min-height: 44px;
+                justify-content: center;
+            }
+
+            #kt_header_user_menu_toggle {
+                margin-left: 0 !important;
+            }
+
+            #kt_page_content > .container-fluid {
+                padding-right: max(1rem, env(safe-area-inset-right)) !important;
+                padding-left: max(1rem, env(safe-area-inset-left)) !important;
+            }
         }
 
         body.theme-transitioning,

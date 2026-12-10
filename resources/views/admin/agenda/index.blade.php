@@ -5,14 +5,14 @@
 @section('page_title', 'Agenda Kegiatan')
 
 @section('content')
-<div class="admin-agenda">
+<div class="container-fluid py-5 admin-agenda">
 
     {{-- DAFTAR AGENDA --}}
-    <section class="agenda-panel">
+    <section class="card dashboard-panel agenda-panel">
 
         {{-- JUDUL DAFTAR AGENDA --}}
         <div class="agenda-heading">
-            <h3>Daftar Agenda</h3>
+            <h3 class="card-title dashboard-heading fw-bold mb-1">Daftar Agenda</h3>
         </div>
 
         {{-- TOMBOL TAMBAH AGENDA DAN FILTER --}}
@@ -112,7 +112,7 @@
 
         {{-- TABEL AGENDA --}}
         <div class="table-responsive">
-            <table class="table table-sm table-row-bordered table-row-gray-300 align-middle gy-5">
+            <table class="table table-row-bordered table-row-gray-300 align-middle gy-5">
 
                 <thead>
                     <tr class="fw-bold text-uppercase fs-7">
@@ -677,9 +677,9 @@
 
         width: 100%;
         max-width: none;
-        padding: 20px 10px;
+        padding: 0;
         color: var(--agenda-text);
-        font-family: Inter, sans-serif;
+        font-family: inherit;
         box-sizing: border-box;
         flex: 1 0 auto;
     }
@@ -704,24 +704,19 @@
         display: block;
         width: 100%;
         max-width: none;
-        margin-bottom: 26px;
-        padding: 32px;
-        background: #fff;
-        border: 1px solid var(--admin-border, #CFDCEB);
-        border-radius: 15px;
-        box-shadow: 0 10px 25px rgba(32, 96, 196, 0.06);
+        margin-bottom: 1.5rem;
+        padding: 1.5rem;
     }
 
     /* JUDUL DAFTAR AGENDA */
     .admin-agenda .agenda-heading {
         width: 100%;
-        margin-bottom: 20px;
+        margin-bottom: 1.25rem;
     }
 
     .admin-agenda .agenda-heading h3 {
         margin: 0;
         color: var(--agenda-text);
-        font-size: 20px;
         font-weight: 700;
     }
 
@@ -730,9 +725,9 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 16px;
+        gap: 1.25rem;
         width: 100%;
-        margin-bottom: 24px;
+        margin-bottom: 1.5rem;
     }
 
     .admin-agenda .agenda-filter-form {
@@ -790,15 +785,15 @@
 
     /* TOMBOL */
     .admin-agenda .btn:not(.dashboard-action-btn) {
-        padding: 11px 16px;
-        font-size: 14px;
+        padding: 0.75rem 1rem;
+        font-size: 1rem;
         font-weight: 600;
-        border-radius: 8px;
+        border-radius: 0.5rem;
     }
 
     .admin-agenda .btn i {
         line-height: 1;
-        font-size: 16px;
+        font-size: 1rem;
     }
 
     /* MODAL */
@@ -809,34 +804,34 @@
     }
 
     .admin-agenda .modal-header {
-        padding: 26px 30px;
+        padding: 1.5rem;
         border-bottom: 1px solid #edf2f8;
     }
 
     .admin-agenda .modal-header .modal-title {
         color: var(--agenda-text);
-        font-size: 20px;
+        font-size: 1.25rem;
     }
 
     .admin-agenda .modal-body {
-        padding: 30px;
+        padding: 1.5rem;
     }
 
     .admin-agenda .modal-body .form-label {
         color: var(--agenda-text);
-        font-size: 15px;
-        margin-bottom: 10px;
+        font-size: 1rem;
+        margin-bottom: 0.625rem;
     }
 
     .admin-agenda .modal-body .form-control,
     .admin-agenda .modal-body .form-select {
-        min-height: 50px;
-        padding: 13px 15px;
+        min-height: 46px;
+        padding: 0.75rem 1rem;
         color: var(--agenda-text);
         background-color: #fff;
         border: 1px solid var(--agenda-border);
         border-radius: 9px;
-        font-size: 15px;
+        font-size: 1rem;
     }
 
     .admin-agenda .modal-body textarea.form-control {
@@ -850,12 +845,12 @@
     }
 
     .admin-agenda .modal-footer {
-        padding: 22px 30px;
+        padding: 1.25rem 1.5rem;
         border-top: 1px solid #edf2f8;
     }
 
     .admin-agenda .agenda-delete-info {
-        padding: 20px;
+        padding: 1.25rem;
         background: #f4f9ff;
         border: 1px solid var(--agenda-border);
         border-radius: 10px;
@@ -864,18 +859,18 @@
     /* RESPONSIVE */
     @media (max-width: 768px) {
         .admin-agenda {
-            padding: 16px 0;
+            padding: 0;
         }
 
         .admin-agenda .agenda-panel {
-            padding: 20px;
+            padding: 1.25rem;
         }
 
         .admin-agenda .agenda-toolbar {
             align-items: center;
             flex-direction: row;
             justify-content: space-between;
-            gap: 12px;
+            gap: 0.75rem;
         }
 
         .admin-agenda .agenda-filter-form {
@@ -889,20 +884,20 @@
 
     @media (max-width: 480px) {
         .admin-agenda .agenda-toolbar {
-            gap: 8px;
+            gap: 0.5rem;
         }
 
         .admin-agenda .agenda-panel {
-            padding: 16px;
+            padding: 1.25rem;
         }
 
         .admin-agenda .modal-body {
-            padding: 20px;
+            padding: 1.25rem;
         }
 
         .admin-agenda .modal-header,
         .admin-agenda .modal-footer {
-            padding: 17px 20px;
+            padding: 1rem 1.25rem;
         }
     }
 </style>

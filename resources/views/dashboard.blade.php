@@ -15,16 +15,18 @@ $jumlahSupervisiMendatang = isset($agendaMendatang)
     <div class="container-fluid dashboard-container">
 
         {{-- Header Dashboard --}}
-        <div class="d-flex flex-wrap flex-stack mb-7 mt-4">
+        <div class="dashboard-header">
             <div>
-                <h1 class="fw-lighter mt-3 mb-10 dashboard-welcome">
-                    Selamat Datang <span class="fw-bolder">{{ Auth::user()->nama_lengkap ?? 'Guru' }}</span>
-                    di Sistem Informasi Direktori Guru SMP Negeri 2 Purwakarta
+                <h1 class="fw-bold fs-2 text-gray-800 dashboard-page-heading">
+                    Dashboard
                 </h1>
-                <p class="dashboard-description">
-                    Sistem ini dirancang untuk memudahkan guru dalam mengelola dokumen, jadwal supervisi, dan agenda terkait pembelajaran.
-                    <br> Silakan jelajahi fitur-fitur yang tersedia untuk meningkatkan efisiensi kerja Anda.
-                </p>
+
+                <h2 class="fw-lighter dashboard-welcome">
+                    Selamat Datang
+                    <span class="fw-bolder">
+                        {{ Auth::user()->nama_lengkap ?? 'Guru' }}
+                    </span>
+                </h2>
             </div>
         </div>
 
@@ -349,28 +351,44 @@ $jumlahSupervisiMendatang = isset($agendaMendatang)
 </div>
 
 <style>
+    /* Container Dashboard */
     .dashboard-container {
+        padding-top: 0.5rem;
         padding-bottom: 2rem;
+    }
+
+    /* Header Dashboard */
+    .dashboard-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .dashboard-page-heading {
+        margin-bottom: 0.4rem;
+        line-height: 1.3;
     }
 
     .dashboard-welcome {
         color: var(--bs-gray-900, #181c32);
-        font-size: clamp(1.5rem, 2vw, 2rem);
+        font-size: clamp(1.35rem, 2vw, 1.75rem);
         letter-spacing: -0.5px;
-
+        line-height: 1.4;
+        margin: 0;
+        padding: 0;
     }
 
-    .dashboard-description {
-        color: var(--bs-gray-600, #7e8299);
-        line-height: 1.7;
-        display: inline-block;
-        max-width: 100%;
-        width: 100%;
+    /* Panel Tahun Ajaran */
+    #tahun-ajaran-aktif {
+        margin-bottom: 1.5rem !important;
     }
 
+    /* Layout Utama */
     .dashboard-layout {
         display: grid;
-        grid-template-columns: minmax(0, 7fr) minmax(0, 4.3fr);
+        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
         gap: 1.25rem;
         align-items: start;
     }
@@ -378,6 +396,11 @@ $jumlahSupervisiMendatang = isset($agendaMendatang)
     .dashboard-main,
     .dashboard-agenda {
         min-width: 0;
+    }
+
+    /* Jarak antarkartu */
+    .dashboard-main {
+        gap: 1.25rem !important;
     }
 
     .dashboard-panel {
@@ -846,8 +869,12 @@ $jumlahSupervisiMendatang = isset($agendaMendatang)
                 new ResizeObserver(alignAgendaCard).observe(mainColumn);
             }
 
-            window.addEventListener('resize', alignAgendaCard, { passive: true });
-            window.addEventListener('load', alignAgendaCard, { once: true });
+            window.addEventListener('resize', alignAgendaCard, {
+                passive: true
+            });
+            window.addEventListener('load', alignAgendaCard, {
+                once: true
+            });
             desktopLayout.addEventListener('change', alignAgendaCard);
             alignAgendaCard();
         }

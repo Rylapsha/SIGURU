@@ -37,7 +37,7 @@ $headerNotificationGuru = \App\Models\Admin::find(session('admin_id'))?->guru()-
         {{--end::Toggle sidebar mobile--}}
 
         <!--begin::Wrapper-->
-        <div class="d-flex align-items-stretch justify-content-between flex-lg-grow-1">
+        <div id="kt_header_content" class="d-flex align-items-stretch justify-content-between flex-lg-grow-1">
 
             {{-- Navbar --}}
             <div class="d-flex align-items-stretch" id="kt_header_nav">
@@ -53,20 +53,11 @@ $headerNotificationGuru = \App\Models\Admin::find(session('admin_id'))?->guru()-
                     <h1 class="d-flex text-dark fw-bolder fs-3
                                align-items-center my-1">
 
-                        @if (request()->routeIs('admin.supervisi.*'))
-                        Jadwal Supervisi
-                        @elseif (request()->routeIs('admin.guru.*'))
-                        Data Guru
-                        @elseif (request()->routeIs('admin.mata-pelajaran.*'))
-                        Mata Pelajaran
-                        @elseif (request()->routeIs('admin.agenda.*'))
-                        Agenda Kegiatan
-                        @else
-                        @yield('page_title', 'Dashboard')
-                        @endif
-
-                        <span class="h-20px border-1 border-gray-200
-                                     border-start ms-3 mx-2 me-1">
+                        <span class="header-site-title-wrap">
+                            <span class="header-site-title"
+                                title="Sistem informasi direktori guru SMP Negeri 2 Purwakarta">
+                                Sistem informasi direktori guru | SMP Negeri 2 Purwakarta
+                            </span>
                         </span>
 
                     </h1>
@@ -74,7 +65,7 @@ $headerNotificationGuru = \App\Models\Admin::find(session('admin_id'))?->guru()-
             </div>
 
             {{-- Toolbar --}}
-            <div class="d-flex align-items-stretch flex-shrink-0">
+            <div id="kt_header_toolbar" class="d-flex align-items-stretch flex-shrink-0">
 
                 {{-- Toggle tema --}}
                 <div class="d-flex align-items-center ms-1 ms-lg-3"
@@ -176,7 +167,7 @@ $headerNotificationGuru = \App\Models\Admin::find(session('admin_id'))?->guru()-
                 </div>
 
                 {{-- Toggle menu header mobile --}}
-                <div class="d-flex align-items-center d-lg-none ms-2 me-n3"
+                <div id="kt_header_menu_mobile_toggle_wrapper" class="d-flex align-items-center d-lg-none ms-2 me-n3"
                     title="Tampilkan menu header">
 
                     <div class="btn btn-icon btn-active-light-primary
@@ -212,15 +203,16 @@ $headerNotificationGuru = \App\Models\Admin::find(session('admin_id'))?->guru()-
 
 <style>
     #kt_header {
-        min-height: 70px;
+        min-height: calc(70px + env(safe-area-inset-top));
+        padding-top: env(safe-area-inset-top);
         border-bottom: 1px solid #d6e6f2;
         box-shadow: none;
     }
 
     #kt_header>.container-fluid {
-        min-height: inherit;
-        padding-right: 1.5rem;
-        padding-left: 1.5rem;
+        min-height: 70px;
+        padding-right: max(1.5rem, env(safe-area-inset-right));
+        padding-left: max(1.5rem, env(safe-area-inset-left));
     }
 
     #kt_header .page-title h1 {
@@ -230,6 +222,27 @@ $headerNotificationGuru = \App\Models\Admin::find(session('admin_id'))?->guru()-
         letter-spacing: 0;
     }
 
+    #kt_header .header-site-title-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 0;
+        max-width: min(65vw, 680px);
+    }
+
+    #kt_header .header-site-title {
+        display: block;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    #kt_header .header-site-separator {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
     #kt_header .menu-sub-dropdown .menu-link {
         min-height: 40px;
         border-radius: 0.375rem;
@@ -237,18 +250,27 @@ $headerNotificationGuru = \App\Models\Admin::find(session('admin_id'))?->guru()-
 
     @media (max-width: 991.98px) {
         #kt_header {
-            min-height: 64px;
+            min-height: calc(64px + env(safe-area-inset-top));
         }
 
         #kt_header>.container-fluid {
-            padding-right: 1rem;
-            padding-left: 1rem;
+            min-height: 64px;
+            padding-right: max(0.75rem, env(safe-area-inset-right));
+            padding-left: max(0.75rem, env(safe-area-inset-left));
         }
     }
 
     @media (max-width: 575.98px) {
         #kt_header .page-title h1 {
             font-size: 1rem !important;
+        }
+
+        #kt_header .header-site-title-wrap {
+            max-width: 58vw;
+        }
+
+        #kt_header .header-site-title {
+            font-size: 0.75rem !important;
         }
     }
 </style>

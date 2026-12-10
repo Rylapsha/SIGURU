@@ -17,7 +17,7 @@ class AdminSeeder extends Seeder
                 'nama_lengkap' => 'Hj. ARLYDA SHOUNARA, S.Pd., M.Pd.',
                 'nip' => '196801261990032005',
                 'role' => 'kepala_sekolah',
-                'initial_password' => 'admin123',
+                'initial_password' => 'kepalasekolah123',
             ],
             [
                 'username' => '198504162024212019',

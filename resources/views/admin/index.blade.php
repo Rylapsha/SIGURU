@@ -63,33 +63,22 @@ $jumlahJadwalMendatang = isset($jadwalMendatang)
         {{-- ==========================================================
             HEADER DASHBOARD
         =========================================================== --}}
-        <div class="d-flex flex-wrap flex-stack mb-7 mt-4">
+        <div class="d-flex flex-wrap flex-stack mb-5 mt-4">
 
             <div>
 
-                <h1 class="fw-lighter mt-3 mb-10 dashboard-welcome">
+                <h1 class="fw-bold fs-2 text-gray-800 mb-4 dashboard-page-heading">
+                    Dashboard
+                </h1>
+
+                <h2 class="fw-lighter mt-3  dashboard-welcome">
 
                     Selamat Datang
                     <span class="fw-bolder">
                         {{ session('admin_display_name', 'Pengelola Sekolah') }}
                     </span>
 
-                    di Sistem Informasi Direktori Guru SMP Negeri 2 Purwakarta
-
-                </h1>
-
-                <p class="dashboard-description">
-
-                    Dashboard ini menampilkan ringkasan data guru, kelengkapan
-                    dokumen, jadwal supervisi, dan aktivitas pembelajaran
-                    untuk membantu pemantauan secara terpusat.
-
-                    <br>
-
-                    Silakan gunakan informasi yang tersedia untuk memantau
-                    kondisi data dan kegiatan guru di sekolah.
-
-                </p>
+                </h2>
 
             </div>
 
@@ -855,7 +844,6 @@ $jumlahJadwalMendatang = isset($jadwalMendatang)
     ========================================================== */
 
     .dashboard-container {
-        padding-top: 0.5rem;
         padding-bottom: 2rem;
     }
 
@@ -865,10 +853,9 @@ $jumlahJadwalMendatang = isset($jadwalMendatang)
     ========================================================== */
 
     .dashboard-welcome {
-        color: var(--bs-gray-900, #181c32) !important;
+        color: var(--bs-gray-900, #181c32);
         font-size: clamp(1.5rem, 2vw, 2rem);
         letter-spacing: -0.5px;
-        line-height: 1.5;
     }
 
     .dashboard-description {
@@ -899,15 +886,14 @@ $jumlahJadwalMendatang = isset($jadwalMendatang)
     }
 
 
-    .dashboard-agenda > #agenda-mendatang {
+    .dashboard-agenda>#agenda-mendatang {
         display: flex;
         flex-direction: column;
         min-height: 0;
-        overflow: hidden;
     }
 
 
-    .dashboard-agenda > #agenda-mendatang > .card-body {
+    .dashboard-agenda>#agenda-mendatang>.card-body {
         flex: 1 1 auto;
         min-height: 0;
         overflow-y: auto;
@@ -928,8 +914,6 @@ $jumlahJadwalMendatang = isset($jadwalMendatang)
 
         background: var(--bs-card-bg, #fff);
         color: var(--bs-body-color, #181c32);
-
-        overflow: hidden;
     }
 
 
@@ -946,7 +930,6 @@ $jumlahJadwalMendatang = isset($jadwalMendatang)
 
     .dashboard-heading {
         color: var(--bs-gray-900, #181c32) !important;
-        line-height: 1.4;
     }
 
 
@@ -1358,11 +1341,18 @@ $jumlahJadwalMendatang = isset($jadwalMendatang)
        RESPONSIVE
     ========================================================== */
 
+    @media (max-width: 1399.98px) {
+        .dashboard-layout {
+            grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+            gap: 1rem;
+        }
+    }
+
+
     @media (max-width: 1199.98px) {
 
         .dashboard-layout {
-            grid-template-columns:
-                minmax(0, 1fr) minmax(0, 1fr);
+            grid-template-columns: minmax(0, 1fr);
         }
 
     }
@@ -1381,7 +1371,7 @@ $jumlahJadwalMendatang = isset($jadwalMendatang)
         }
 
 
-        .dashboard-agenda > #agenda-mendatang {
+        .dashboard-agenda>#agenda-mendatang {
             max-height: min(75vh, 720px);
         }
 
@@ -1398,22 +1388,11 @@ $jumlahJadwalMendatang = isset($jadwalMendatang)
 
         .dashboard-welcome {
             font-size: 1.4rem;
-            margin-bottom: 1.5rem !important;
         }
 
 
         .dashboard-description {
             font-size: 0.8rem;
-        }
-
-
-        .dashboard-panel .card-header {
-            padding: 1.25rem !important;
-        }
-
-
-        .dashboard-panel .card-body {
-            padding: 1.25rem !important;
         }
 
 
@@ -1429,7 +1408,7 @@ $jumlahJadwalMendatang = isset($jadwalMendatang)
 
         .dashboard-detail-row {
             grid-template-columns:
-                minmax(95px, 0.9fr) minmax(50px, 1fr) 30px;
+                minmax(95px, 0.9fr) minmax(50px, 1fr) 16px;
 
             gap: 0.65rem;
         }
@@ -1522,8 +1501,12 @@ $jumlahJadwalMendatang = isset($jadwalMendatang)
                 agendaHeightObserver.observe(teacherCard);
             }
 
-            window.addEventListener('resize', alignAgendaCard, { passive: true });
-            window.addEventListener('load', alignAgendaCard, { once: true });
+            window.addEventListener('resize', alignAgendaCard, {
+                passive: true
+            });
+            window.addEventListener('load', alignAgendaCard, {
+                once: true
+            });
             sideBySideLayout.addEventListener('change', alignAgendaCard);
             alignAgendaCard();
         }

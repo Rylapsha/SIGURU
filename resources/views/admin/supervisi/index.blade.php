@@ -3,7 +3,7 @@
 @section('title', 'Jadwal Supervisi')
 
 @section('content')
-<div class="admin-supervisi">
+<div class="container-fluid py-5 admin-supervisi">
 
     <div class="page-heading">
 
@@ -11,33 +11,39 @@
 
     {{-- STATUS SUPERVISI --}}
 <div class="stats-container">
-    <h4 class="stats-title">Status Supervisi</h4>
+    <h4 class="stats-title dashboard-heading">Status Supervisi</h4>
 
-    <div class="stats-grid">
-        <div class="stat-card">
-            <span>Terjadwal</span>
-            <strong>{{ $statistik['terjadwal'] }}</strong>
-            <i class="ki-outline ki-calendar"></i>
+    <div class="row g-5 stats-grid">
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="card dashboard-panel stat-card">
+                <span>Terjadwal</span>
+                <strong>{{ $statistik['terjadwal'] }}</strong>
+                <i class="ki-outline ki-calendar"></i>
+            </div>
         </div>
 
-        <div class="stat-card">
-            <span>Selesai</span>
-            <strong>{{ $statistik['selesai'] }}</strong>
-            <i class="ki-outline ki-check-circle"></i>
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="card dashboard-panel stat-card">
+                <span>Selesai</span>
+                <strong>{{ $statistik['selesai'] }}</strong>
+                <i class="ki-outline ki-check-circle"></i>
+            </div>
         </div>
 
-        <div class="stat-card">
-            <span>Dibatalkan</span>
-            <strong>{{ $statistik['dibatalkan'] }}</strong>
-            <i class="ki-outline ki-cross-circle"></i>
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="card dashboard-panel stat-card">
+                <span>Dibatalkan</span>
+                <strong>{{ $statistik['dibatalkan'] }}</strong>
+                <i class="ki-outline ki-cross-circle"></i>
+            </div>
         </div>
     </div>
 </div>
 
     {{-- DAFTAR SUPERVISI --}}
-    <section class="supervisi-panel">
+    <section class="card dashboard-panel supervisi-panel">
         <div class="section-heading">
-            <h3 class="m-0">Daftar Supervisi</h3>
+            <h3 class="card-title dashboard-heading fw-bold mb-1">Daftar Supervisi</h3>
         </div>
 
         <form action="{{ route('admin.supervisi.index') }}" method="GET" class="supervisi-table-toolbar">
@@ -120,7 +126,7 @@
         </form>
 
         <div class="table-responsive">
-            <table class="table table-sm table-row-bordered table-row-gray-300 align-middle gy-5">
+            <table class="table table-row-bordered table-row-gray-300 align-middle gy-5">
                 <thead>
                     <tr class="fw-bold text-uppercase fs-7">
                         <th class="min-w-180px">Guru & Mata Pelajaran</th>
@@ -548,9 +554,9 @@
         --sup-text: #1d3557;
         --sup-muted: #59749a;
 
-        padding: 26px 30px;
+        padding: 0;
         color: var(--sup-text);
-        font-family: Inter, sans-serif;
+        font-family: inherit;
     }
 
     .admin-supervisi * {
@@ -561,14 +567,14 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 16px;
-        margin-bottom: 24px;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
     }
 
     .admin-supervisi .page-heading h1 {
-        margin: 0 0 7px;
+        margin: 0 0 0.5rem;
         color: var(--sup-text);
-        font-size: 25px;
+        font-size: 1.75rem;
         font-weight: 750;
     }
 
@@ -576,17 +582,14 @@
     .admin-supervisi .section-heading p {
         margin: 0;
         color: var(--sup-muted);
-        font-size: 12px;
+        font-size: 0.875rem;
         line-height: 1.7;
     }
 
     /* STATISTIK SUPERVISI */
 .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
     width: 100%;
-    margin-bottom: 20px;
+    margin-bottom: 1.5rem;
 }
 
 .stat-card {
@@ -596,21 +599,18 @@
     justify-content: center;
     min-width: 0;
     min-height: 100px;
-    padding: 18px 20px;
-    background: #ffffff;
-    border: 1px solid #dce5f0;
-    border-radius: 12px;
+    padding: 1.25rem;
     box-sizing: border-box;
 }
 
 .stat-card span {
-    font-size: 12px;
+    font-size: 0.875rem;
     color: #64748b;
-    margin-bottom: 8px;
+    margin-bottom: 0.5rem;
 }
 
 .stat-card strong {
-    font-size: 24px;
+    font-size: 1.8rem;
     font-weight: 700;
     line-height: 1.2;
     color: #17365d;
@@ -618,51 +618,39 @@
 
 .stat-card i {
     position: absolute;
-    right: 20px;
+    right: 1.25rem;
     top: 50%;
     transform: translateY(-50%);
-    font-size: 26px;
+    font-size: 1.625rem;
     color: #b7c9df;
 }
 
 
-/* RESPONSIVE */
-@media (max-width: 767px) {
-    .stats-grid {
-        grid-template-columns: 1fr;
-        gap: 10px;
-    }
-}
-
     .admin-supervisi .stat-card strong {
         color: var(--sup-text);
-        font-size: 28px;
+        font-size: 1.8rem;
         line-height: 1.2;
     }
 
     .admin-supervisi .stat-card>i {
         position: absolute;
-        top: 20px;
-        right: 18px;
+        top: 1.25rem;
+        right: 1.125rem;
         color: #438cf5;
-        font-size: 22px;
+        font-size: 1.4rem;
     }
 
     .admin-supervisi .supervisi-panel {
-        margin-bottom: 22px;
-        padding: 23px;
-        background: #fff;
-        border: 1px solid var(--admin-border, #CFDCEB);
-        border-radius: 12px;
-        box-shadow: 0 10px 25px rgba(32, 96, 196, 0.06);
+        margin-bottom: 1.5rem;
+        padding: 1.5rem;
     }
 
     .admin-supervisi .section-heading {
         display: flex;
         flex-direction: column;
         align-items: flex-start;
-        gap: 14px;
-        margin-bottom: 12px;
+        gap: 1rem;
+        margin-bottom: 0.75rem;
     }
 
     .admin-supervisi .supervisi-table-toolbar {
@@ -670,14 +658,14 @@
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
-        gap: 12px;
-        margin-bottom: 18px;
+        gap: 0.75rem;
+        margin-bottom: 1.25rem;
     }
 
     .admin-supervisi .supervisi-search-filter {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 0.75rem;
         margin-left: auto;
     }
 
@@ -700,28 +688,28 @@
     }
 
     .admin-supervisi .section-heading h2 {
-        margin: 0 0 6px;
+        margin: 0 0 0.5rem;
         color: var(--sup-text);
-        font-size: 16px;
+        font-size: 1.25rem;
         font-weight: 700;
     }
 
     .admin-supervisi .form-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 18px;
+        gap: 1.125rem;
     }
 
     .admin-supervisi .form-group {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 0.5rem;
         min-width: 0;
     }
 
     .admin-supervisi .form-group label {
         color: var(--sup-text);
-        font-size: 12px;
+        font-size: 1rem;
         font-weight: 650;
     }
 
@@ -731,13 +719,13 @@
     .admin-supervisi .comment-form textarea {
         width: 100%;
         min-width: 0;
-        padding: 11px 12px;
+        padding: 0.6875rem 0.75rem;
         color: var(--sup-text);
         background: var(--sup-bg);
         border: 1px solid var(--sup-border);
         border-radius: 7px;
         font: inherit;
-        font-size: 12px;
+        font-size: 0.92rem;
         outline: none;
         transition: border-color .2s ease, box-shadow .2s ease;
     }
@@ -757,8 +745,8 @@
     .admin-supervisi .form-actions {
         display: flex;
         justify-content: flex-end;
-        gap: 10px;
-        margin-top: 20px;
+        gap: 0.625rem;
+        margin-top: 1.25rem;
     }
 
     .admin-supervisi .btn-primary,
@@ -767,13 +755,13 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 7px;
-        padding: 11px 15px;
+        gap: 0.4375rem;
+        padding: 0.6875rem 0.9375rem;
         color: #fff;
         background: #2563b9;
         border: 0;
         border-radius: 7px;
-        font-size: 12px;
+        font-size: 0.92rem;
         font-weight: 650;
         text-decoration: none;
         cursor: pointer;
@@ -808,14 +796,14 @@
     }
 
     .admin-supervisi .teacher-name {
-        margin-bottom: 6px;
+        margin-bottom: 0.375rem;
         font-weight: 700;
     }
 
     .admin-supervisi .muted-text {
-        margin-top: 4px;
+        margin-top: 0.25rem;
         color: var(--sup-muted);
-        font-size: 11px;
+        font-size: 0.85rem;
         line-height: 1.6;
     }
 
@@ -862,7 +850,7 @@
         display: flex;
         flex-direction: column;
         align-items: flex-start;
-        gap: 8px;
+        gap: 0.5rem;
     }
 
     .admin-supervisi .comment-form textarea {
@@ -872,8 +860,8 @@
     }
 
     .admin-supervisi .btn-small {
-        padding: 8px 10px;
-        font-size: 10px;
+        padding: 0.5rem 0.625rem;
+        font-size: 0.75rem;
     }
 
     .admin-supervisi .btn-delete {
@@ -893,22 +881,22 @@
     .admin-supervisi .comment-saved {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        margin-top: 8px;
+        gap: 0.3125rem;
+        margin-top: 0.5rem;
         color: #15803d;
-        font-size: 10px;
+        font-size: 0.75rem;
     }
 
     .admin-supervisi .empty-row {
-        padding: 45px 15px !important;
+        padding: 3rem 1rem !important;
         text-align: center;
     }
 
     .admin-supervisi .empty-row i {
         display: block;
-        margin-bottom: 10px;
+        margin-bottom: 0.625rem;
         color: #438cf5;
-        font-size: 28px;
+        font-size: 1.75rem;
     }
 
     .admin-supervisi .empty-row strong,
@@ -917,7 +905,7 @@
     }
 
     .admin-supervisi .empty-row span {
-        margin-top: 7px;
+        margin-top: 0.4375rem;
         color: var(--sup-muted);
     }
 
@@ -927,11 +915,11 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        margin: 5px;
-        padding: 10px 17px;
+        margin: 0.3125rem;
+        padding: 0.625rem 1.0625rem;
         border: 0;
         border-radius: 7px;
-        font-size: 12px;
+        font-size: 0.92rem;
         font-weight: 650;
         cursor: pointer;
     }
@@ -956,7 +944,7 @@
 
     .supervisi-swal-popup {
         border-radius: 14px;
-        font-family: Inter, sans-serif;
+        font-family: inherit;
         color: #1d3557;
         background: #ffffff;
     }
@@ -965,15 +953,9 @@
         color: #4b5c7a;
     }
 
-    @media (max-width: 1000px) {
-        .admin-supervisi .stats-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-    }
-
     @media (max-width: 700px) {
         .admin-supervisi {
-            padding: 16px;
+            padding: 0;
         }
 
         .admin-supervisi .page-heading {
@@ -990,7 +972,7 @@
         }
 
         .admin-supervisi .supervisi-panel {
-            padding: 16px;
+            padding: 1.25rem;
         }
 
         .admin-supervisi .supervisi-table-toolbar {
@@ -1008,23 +990,19 @@
             min-width: 0;
         }
 
-        .admin-supervisi .stats-grid {
-            gap: 10px;
-        }
-
         .admin-supervisi .stat-card {
-            padding: 15px;
+            padding: 1rem;
         }
 
         .admin-supervisi .stat-card strong {
-            font-size: 24px;
+            font-size: 1.8rem;
         }
     }
 
     .admin-supervisi .action-stack {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 0.5rem;
         align-items: flex-start;
     }
 
@@ -1038,16 +1016,16 @@
     }
 
     .admin-supervisi .detail-modal-card {
-        padding: 12px 14px;
+        padding: 0.75rem 0.875rem;
         border: 1px solid var(--sup-border);
         border-radius: 10px;
         background: #f9fbff;
     }
 
     .admin-supervisi .detail-label {
-        margin-bottom: 6px;
+        margin-bottom: 0.5rem;
         color: var(--sup-muted);
-        font-size: 10px;
+        font-size: 0.75rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: .04em;
@@ -1055,7 +1033,7 @@
 
     .admin-supervisi .detail-value {
         color: var(--sup-text);
-        font-size: 12px;
+        font-size: 0.875rem;
         font-weight: 600;
         line-height: 1.6;
     }
@@ -1076,8 +1054,8 @@
         border-radius: 10px;
         background: #fff;
         color: var(--sup-text);
-        font-size: 12px;
-        padding: 10px 12px;
+        font-size: 1rem;
+        padding: 0.75rem;
     }
 
     .admin-supervisi .modal-body .form-control:focus,
@@ -1090,9 +1068,9 @@
         display: flex;
         align-items: center;
         justify-content: flex-end;
-        gap: 10px;
+        gap: 0.625rem;
         width: 100%;
-        margin-bottom: 18px;
+        margin-bottom: 1.125rem;
     }
 
     .admin-supervisi .table {

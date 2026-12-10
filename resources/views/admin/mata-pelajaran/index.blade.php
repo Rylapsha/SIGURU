@@ -4,7 +4,7 @@
 @section('page_title', 'Master Mata Pelajaran')
 
 @section('content')
-<div class="container-fluid px-0">
+<div class="container-fluid py-5">
 
     {{-- Card Daftar Mata Pelajaran --}}
     <div class="card dashboard-panel overflow-hidden">
@@ -57,7 +57,7 @@
 
             {{-- Tabel --}}
             <div class="table-responsive">
-                <table class="table table-sm table-row-bordered table-row-gray-300 align-middle gy-5">
+                <table class="table table-row-bordered table-row-gray-300 align-middle gy-5">
 
                     <thead>
                         <tr class="fw-bold text-uppercase fs-7">

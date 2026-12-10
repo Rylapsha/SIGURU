@@ -4,6 +4,7 @@
 @section('page_title', 'Aktivasi Akun Guru')
 
 @section('content')
+<div class="container-fluid py-5">
 <section class="card dashboard-panel activation-guru-panel">
     <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
         <h2 class="card-title m-0">Status Aktivasi Akun Guru</h2>
@@ -69,7 +70,7 @@
         </div>
         @else
         <div class="table-responsive">
-            <table class="table align-middle table-row-dashed fs-6 gy-4 mb-0">
+            <table class="table align-middle table-row-dashed fs-6 gy-5 mb-0">
                 <thead>
                     <tr class="text-start text-muted fw-bold fs-7 text-uppercase">
                         <th>Nama Lengkap</th>
@@ -154,6 +155,7 @@
         @endif
     </div>
 </section>
+</div>
 @endsection
 
 @push('styles')
@@ -162,7 +164,7 @@
     .activation-guru-search-filter {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 0.625rem;
     }
 
     .activation-guru-toolbar {

@@ -4,7 +4,7 @@
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>@yield('title', 'Dashboard') - SIGURU</title>
@@ -53,10 +53,10 @@
             --admin-bg: #e9eef5;
             --admin-card: #ffffff;
             --admin-header: #ffffff;
-            --admin-text: #1f3c57;
-            --admin-muted: #5b7c9c;
-            --admin-border: #CFDCEB;
-            --admin-soft: #EAF0F8;
+            --admin-text: #1d3557;
+            --admin-muted: #59749a;
+            --admin-border: #dfeeff;
+            --admin-soft: #edf5ff;
         }
 
         html,
@@ -69,12 +69,14 @@
 
         body#kt_body {
             min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
             flex-direction: column;
         }
 
         #kt_body > .flex-root {
             min-height: 100vh;
+            min-height: 100dvh;
             width: 100%;
             display: flex;
             flex: 1 0 auto;
@@ -83,11 +85,13 @@
 
         #kt_body .page {
             min-height: 100vh;
+            min-height: 100dvh;
             flex: 1 0 auto;
         }
 
         #kt_wrapper {
             min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
             flex: 1 1 auto;
             flex-direction: column;
@@ -95,17 +99,108 @@
 
         #kt_page_content {
             flex: 1 0 auto;
+            min-width: 0;
         }
 
         #kt_footer {
             flex: 0 0 auto;
             margin-top: auto;
+            padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)) !important;
+        }
+
+        #kt_header {
+            box-sizing: border-box;
+            min-height: calc(70px + env(safe-area-inset-top));
+            padding-top: env(safe-area-inset-top);
+        }
+
+        #kt_header > .container-fluid {
+            min-height: 70px;
+            padding-right: max(1.5rem, env(safe-area-inset-right));
+            padding-left: max(1.5rem, env(safe-area-inset-left));
+        }
+
+        #kt_header_content,
+        #kt_toolbar_container,
+        #kt_header_toolbar,
+        #kt_header .page-title {
+            min-width: 0;
+        }
+
+        #kt_header_content {
+            flex: 1 1 auto;
+        }
+
+        #kt_toolbar_container {
+            flex: 1 1 auto;
+        }
+
+        #kt_header_toolbar {
+            flex: 0 0 auto;
+        }
+
+        #kt_header .header-page-title {
+            display: block;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        #kt_header_nav,
+        #kt_header_menu_mobile_toggle {
+            display: none !important;
+        }
+
+        #kt_header_menu_mobile_toggle_wrapper {
+            display: none !important;
+        }
+
+        #kt_page_content .table-responsive {
+            -webkit-overflow-scrolling: touch;
         }
 
         body {
             font-family: Poppins, sans-serif;
             background-color: var(--admin-bg);
             color: var(--admin-text);
+        }
+
+        .dashboard-panel {
+            border: 1px solid var(--bs-border-color, #dce8f8);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(35, 75, 130, 0.025);
+            background: var(--bs-card-bg, #fff);
+            color: var(--bs-body-color, #181c32);
+        }
+
+        .dashboard-panel .card-header,
+        .dashboard-panel .card-body,
+        .dashboard-panel .card-footer {
+            color: var(--bs-body-color, #181c32);
+        }
+
+        .dashboard-heading,
+        .dashboard-agenda-title {
+            color: var(--bs-gray-900, #181c32) !important;
+        }
+
+        .dashboard-muted {
+            color: var(--bs-gray-600, #7e8299);
+        }
+
+        .dashboard-action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 34px;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.4;
+            white-space: nowrap;
         }
 
         /* Struktur utama */
@@ -169,14 +264,14 @@
         #kt_aside .menu-item.here>.menu-link,
         #kt_aside .menu-item .menu-link.active {
             background-color: rgba(47, 110, 234, 0.12) !important;
-            color: #3699ff !important;
+            color: #000 !important;
         }
 
         #kt_aside .menu-item:not(.here) .menu-link:hover:not(.disabled):not(.active):not(.here) .menu-title,
         #kt_aside .menu-item.show>.menu-link .menu-title,
         #kt_aside .menu-item.here>.menu-link .menu-title,
         #kt_aside .menu-item .menu-link.active .menu-title {
-            color: #3699ff !important;
+            color: #000 !important;
         }
 
         #kt_aside .menu-item:not(.here) .menu-link:hover:not(.disabled):not(.active):not(.here) .menu-icon i,
@@ -304,6 +399,66 @@
             #kt_aside {
                 z-index: 105;
             }
+
+            #kt_header {
+                min-height: calc(64px + env(safe-area-inset-top));
+            }
+
+            #kt_header > .container-fluid {
+                min-height: 64px;
+                padding-right: max(0.75rem, env(safe-area-inset-right));
+                padding-left: max(0.75rem, env(safe-area-inset-left));
+                gap: 0.5rem;
+            }
+
+            #kt_toolbar_container {
+                width: auto;
+                padding: 0;
+            }
+
+            #kt_header .page-title {
+                flex: 1 1 auto;
+                margin: 0 !important;
+            }
+
+            #kt_header .page-title h1 {
+                width: 100%;
+                min-width: 0;
+                margin: 0 !important;
+                font-size: clamp(0.875rem, 4vw, 1rem) !important;
+            }
+
+            #kt_header .page-title h1 > .border-start {
+                display: none;
+            }
+
+            #kt_header_toolbar > div {
+                margin-left: 0 !important;
+            }
+
+            #kt_header_toolbar {
+                gap: 0.25rem;
+            }
+
+            #kt_header_user_menu_toggle > [data-kt-menu-trigger] {
+                display: flex;
+                width: 44px;
+                min-width: 44px;
+                height: 44px;
+                align-items: center;
+                justify-content: center;
+            }
+
+            #kt_header .btn-icon,
+            #kt_aside_mobile_toggle {
+                min-width: 44px;
+                min-height: 44px;
+                justify-content: center;
+            }
+
+            #kt_header_user_menu_toggle {
+                margin-left: 0 !important;
+            }
         }
 
         @media (max-width: 767.98px) {
@@ -312,8 +467,13 @@
             }
 
             #kt_content .container-fluid {
-                padding-right: 16px !important;
-                padding-left: 16px !important;
+                padding-right: max(16px, env(safe-area-inset-right)) !important;
+                padding-left: max(16px, env(safe-area-inset-left)) !important;
+            }
+
+            #kt_page_content > .container-fluid {
+                padding-right: max(1rem, env(safe-area-inset-right)) !important;
+                padding-left: max(1rem, env(safe-area-inset-left)) !important;
             }
         }
 
@@ -658,9 +818,7 @@
 
                 {{-- Konten halaman --}}
                 <div class="flex-column-fluid" id="kt_page_content">
-                    <div class="container-fluid px-5 px-lg-8 py-5">
-                        @yield('content')
-                    </div>
+                    @yield('content')
                 </div>
 
                 @include('layouts.partials.footer')

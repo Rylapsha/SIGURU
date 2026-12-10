@@ -4,7 +4,7 @@
 @section('page_title', 'Data Guru')
 
 @section('content')
-<div class="container-fluid px-0">
+<div class="container-fluid py-5">
 
     <div class="card dashboard-panel overflow-hidden">
         <div class="card-body p-5">
@@ -94,7 +94,7 @@
             </form>
 
             <div class="table-responsive">
-                <table class="table table-sm table-row-bordered table-row-gray-300 align-middle gy-4">
+                <table class="table table-row-bordered table-row-gray-300 align-middle gy-5">
                     <thead>
                         <tr class="fw-bold text-uppercase fs-7 text-muted">
                             <th class="min-w-60px">No</th>

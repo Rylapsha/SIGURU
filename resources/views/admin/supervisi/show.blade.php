@@ -20,7 +20,7 @@
     }
 @endphp
 
-<div class="container-fluid px-0">
+<div class="container-fluid py-5">
     <div class="mb-5">
         <x-back-button :fallback="route('admin.supervisi.index')" />
     </div>
