@@ -1,8 +1,8 @@
 @php
 $headerNotificationGuru = null;
 
-if (\App\Models\Admin::normalizeRole(session('admin_role')) === 'wakil_kurikulum') {
-$headerNotificationGuru = \App\Models\Admin::find(session('admin_id'))?->guru()->first();
+if (session('admin_id')) {
+$headerNotificationGuru = \App\Models\Admin::find(session('admin_id'))?->resolvedGuru();
 }
 @endphp
 

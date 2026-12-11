@@ -46,26 +46,20 @@ class GuruAccessMiddleware
 
         $admin = Admin::find($adminId);
 
-        $adminRole = Admin::normalizeRole($admin?->role);
+        $guru = $admin?->resolvedGuru();
 
         abort_unless(
-            $admin && $adminRole === 'wakil_kurikulum',
+            $guru && $guru->is_active,
             403,
-            'Fitur mengajar hanya tersedia untuk Wakil Kepala Sekolah Bidang Kurikulum.'
+            'Fitur guru hanya tersedia bagi akun pengelola yang terhubung dengan akun guru aktif.'
         );
 
-        $guru = $admin->guru()->first();
-
-        abort_unless(
-            $guru,
-            403,
-            'Data guru dengan NIP Wakil Kepala Sekolah Bidang Kurikulum belum tersedia.'
-        );
+        $adminRole = app(\App\Services\AccessControlService::class)->sessionRoleForAdmin($admin);
 
         $request->session()->put([
             'admin_role' => $adminRole,
             'admin_display_name' => $admin->nama_tanpa_gelar,
-            'admin_role_label' => Admin::roleLabelFor($adminRole),
+            'admin_role_label' => app(\App\Services\AccessControlService::class)->roleLabelForAdmin($admin),
         ]);
         $guard->setUser($guru);
 

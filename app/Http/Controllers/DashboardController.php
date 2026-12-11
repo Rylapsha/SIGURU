@@ -6,6 +6,7 @@ use App\Models\AgendaKegiatan;
 use App\Models\Dokumen;
 use App\Models\Guru;
 use App\Models\Supervisi;
+use App\Services\SchoolSettingsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
@@ -16,9 +17,9 @@ class DashboardController extends Controller
         $guru = $request->user();
         abort_unless($guru instanceof Guru, 403, 'Akun guru tidak ditemukan.');
 
-        $waktuJakarta = Carbon::now('Asia/Jakarta');
-        $tahunAjaranAktif = $this->tahunAjaranAktif($waktuJakarta);
-        $semesterAktif = $waktuJakarta->month >= 7 ? '1' : '2';
+        $periodeAktif = app(SchoolSettingsService::class)->activePeriod();
+        $tahunAjaranAktif = $periodeAktif['academic_year'];
+        $semesterAktif = $periodeAktif['semester'];
 
         $dokumenTahunAjaran = Dokumen::where('guru_id', $guru->id)
             ->where('tahun_ajaran', $tahunAjaranAktif)
@@ -104,11 +105,4 @@ class DashboardController extends Controller
         ));
     }
 
-    private function tahunAjaranAktif(Carbon $waktuJakarta): string
-    {
-        $tahun = $waktuJakarta->year;
-        $tahunMulai = $waktuJakarta->month >= 7 ? $tahun : $tahun - 1;
-
-        return $tahunMulai . '/' . ($tahunMulai + 1);
-    }
 }

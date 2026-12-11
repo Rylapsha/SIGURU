@@ -3,7 +3,10 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Services\AccessControlService;
 
 class Admin extends Model
 {
@@ -28,7 +31,7 @@ class Admin extends Model
 
     public static function currentRoleLabel(): string
     {
-        return self::roleLabelFor(session('admin_role'));
+        return session('admin_role_label', self::roleLabelFor(session('admin_role')));
     }
 
     protected $table = 'admins';
@@ -37,6 +40,7 @@ class Admin extends Model
         'username',
         'password',
         'role',
+        'guru_id',
         'nama_lengkap',
         'nip',
         'tanggal_lahir',
@@ -58,12 +62,31 @@ class Admin extends Model
 
     public function getRoleLabelAttribute(): string
     {
-        return self::roleLabelFor($this->role);
+        return app(AccessControlService::class)->roleLabelForAdmin($this);
     }
 
     public function guru(): HasOne
     {
         return $this->hasOne(Guru::class, 'nip', 'nip');
+    }
+
+    public function linkedGuru(): BelongsTo
+    {
+        return $this->belongsTo(Guru::class, 'guru_id');
+    }
+
+    public function resolvedGuru(): ?Guru
+    {
+        if ($this->guru_id) {
+            return $this->linkedGuru;
+        }
+
+        return $this->guru()->first();
+    }
+
+    public function positionAssignments(): HasMany
+    {
+        return $this->hasMany(PositionAssignment::class);
     }
 
     public function getNamaTanpaGelarAttribute(): string

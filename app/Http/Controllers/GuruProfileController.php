@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Admin;
+use App\Services\ActivityLogger;
 use App\Services\FileCompressionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -46,7 +47,7 @@ class GuruProfileController extends Controller
         ], 'inline');
     }
 
-    public function updateFoto(Request $request)
+    public function updateFoto(Request $request, ActivityLogger $logger)
     {
         $request->validate([
             'foto' => 'required|image|mimes:jpg,jpeg,png,webp|max:20480',
@@ -71,10 +72,23 @@ class GuruProfileController extends Controller
         }
 
         $fotoLama = $guru->foto;
-        $guru->foto = $path;
 
         try {
-            $guru->save();
+            DB::transaction(function () use ($guru, $path, $fotoLama, $logger): void {
+                $guru->foto = $path;
+                $guru->save();
+
+                Admin::query()
+                    ->where(function ($query) use ($guru) {
+                        $query->where('guru_id', $guru->id)
+                            ->orWhere(function ($legacy) use ($guru) {
+                                $legacy->whereNull('guru_id')->where('nip', $guru->nip);
+                            });
+                    })
+                    ->update(['foto' => $path]);
+
+                $logger->record('guru.profile.photo.updated', $guru, ['foto' => $fotoLama], ['foto' => $path]);
+            });
         } catch (\Throwable $exception) {
             Storage::disk('public')->delete($path);
             report($exception);
@@ -101,7 +115,7 @@ class GuruProfileController extends Controller
             ->with('success', $message);
     }
 
-    public function updateTanggalLahir(Request $request)
+    public function updateTanggalLahir(Request $request, ActivityLogger $logger)
     {
         $data = $request->validate([
             'tanggal_lahir' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
@@ -109,14 +123,24 @@ class GuruProfileController extends Controller
 
         $guru = Auth::user();
         $tanggalLahir = $data['tanggal_lahir'] ?? null;
+        $tanggalLahirLama = $guru->tanggal_lahir?->format('Y-m-d');
 
-        DB::transaction(function () use ($guru, $tanggalLahir) {
+        DB::transaction(function () use ($guru, $tanggalLahir, $tanggalLahirLama, $logger) {
             $guru->tanggal_lahir = $tanggalLahir;
             $guru->save();
 
             Admin::query()
-                ->where('nip', $guru->nip)
+                ->where(function ($query) use ($guru) {
+                    $query->where('guru_id', $guru->id)
+                        ->orWhere(function ($legacy) use ($guru) {
+                            $legacy->whereNull('guru_id')->where('nip', $guru->nip);
+                        });
+                })
                 ->update(['tanggal_lahir' => $tanggalLahir]);
+
+            $logger->record('guru.profile.birth_date.updated', $guru, [
+                'tanggal_lahir' => $tanggalLahirLama,
+            ], ['tanggal_lahir' => $tanggalLahir]);
         });
 
         return redirect()

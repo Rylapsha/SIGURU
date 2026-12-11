@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Models\Guru;
 use App\Models\GuruActivation;
+use App\Services\ActivityLogger;
 use App\Services\GuruActivationCodeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -170,7 +171,7 @@ class GuruActivationController extends Controller
         ]);
     }
 
-    public function complete(Request $request)
+    public function complete(Request $request, ActivityLogger $logger)
     {
         $validated = $request->validate([
             'password' => ['required', 'string', 'min:8', 'confirmed'],
@@ -190,7 +191,7 @@ class GuruActivationController extends Controller
             return $this->returnToVerification($request, 'Sesi verifikasi berakhir. Silakan masukkan NIP dan kode aktivasi kembali.');
         }
 
-        $result = DB::transaction(function () use ($pending, $validated) {
+        $result = DB::transaction(function () use ($pending, $validated, $logger) {
             $guru = Guru::whereKey($pending['guru_id'])->lockForUpdate()->first();
 
             if (! $guru) {
@@ -221,6 +222,16 @@ class GuruActivationController extends Controller
             ])->save();
 
             $activation->delete();
+
+            $logger->record(
+                'guru.account.activated',
+                $guru,
+                ['is_active' => false],
+                ['is_active' => true],
+                ['activation_method' => 'self_service'],
+                'Aktivasi Mandiri Guru',
+                $guru->nip
+            );
 
             return 'activated';
         });

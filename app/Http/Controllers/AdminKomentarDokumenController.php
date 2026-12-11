@@ -6,6 +6,7 @@ use App\Models\Dokumen;
 use App\Models\Admin;
 use App\Models\KomentarDokumen;
 use App\Notifications\GuruActivityNotification;
+use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 
 class AdminKomentarDokumenController extends Controller
@@ -13,7 +14,7 @@ class AdminKomentarDokumenController extends Controller
     /**
      * Menyimpan komentar admin pada dokumen guru.
      */
-    public function store(Request $request, $dokumenId)
+    public function store(Request $request, $dokumenId, ActivityLogger $logger)
     {
         // Pastikan admin sudah login.
         if (!session()->has('admin_id')) {
@@ -32,10 +33,14 @@ class AdminKomentarDokumenController extends Controller
         $dokumen = Dokumen::findOrFail($dokumenId);
 
         // Simpan komentar.
-        KomentarDokumen::create([
+        $komentar = KomentarDokumen::create([
             'dokumen_id' => $dokumen->id,
             'admin_id' => (string) session('admin_id'),
             'komentar' => trim($request->komentar),
+        ]);
+        $logger->record('document.comment.created', $komentar, null, [
+            'dokumen_id' => $dokumen->id,
+            'komentar' => $komentar->komentar,
         ]);
 
         if ($dokumen->guru) {
@@ -68,7 +73,7 @@ class AdminKomentarDokumenController extends Controller
     /**
      * Menghapus komentar admin.
      */
-    public function destroy($id)
+    public function destroy($id, ActivityLogger $logger)
     {
         // Pastikan admin sudah login.
         if (!session()->has('admin_id')) {
@@ -79,6 +84,8 @@ class AdminKomentarDokumenController extends Controller
         $komentar = KomentarDokumen::findOrFail($id);
 
         // Hapus komentar.
+        $before = ['dokumen_id' => $komentar->dokumen_id, 'komentar' => $komentar->komentar];
+        $logger->record('document.comment.deleted', $komentar, $before, null);
         $komentar->delete();
 
         return back()->with('success', 'Komentar berhasil dihapus.');

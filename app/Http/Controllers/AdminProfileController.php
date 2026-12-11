@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Admin;
 use App\Services\FileCompressionService;
+use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -17,9 +18,9 @@ class AdminProfileController extends Controller
         }
 
         $admin = Admin::findOrFail(session('admin_id'));
-        $admin->load('guru');
+        $guruProfile = $admin->resolvedGuru();
 
-        return view('admin.profil', compact('admin'));
+        return view('admin.profil', compact('admin', 'guruProfile'));
     }
 
     public function edit()
@@ -28,9 +29,10 @@ class AdminProfileController extends Controller
             return redirect()->route('login');
         }
 
-        $admin = Admin::with('guru')->findOrFail(session('admin_id'));
+        $admin = Admin::findOrFail(session('admin_id'));
+        $guruProfile = $admin->resolvedGuru();
 
-        return view('admin.profil-edit', compact('admin'));
+        return view('admin.profil-edit', compact('admin', 'guruProfile'));
     }
 
     public function showFoto()
@@ -52,7 +54,7 @@ class AdminProfileController extends Controller
         ], 'inline');
     }
 
-    public function updateFoto(Request $request, FileCompressionService $fileCompression)
+    public function updateFoto(Request $request, FileCompressionService $fileCompression, ActivityLogger $logger)
     {
         if (!session()->has('admin_id')) {
             return redirect()->route('login');
@@ -88,10 +90,21 @@ class AdminProfileController extends Controller
         }
 
         $fotoLama = $admin->foto;
-        $admin->foto = $path;
+        $guru = $admin->resolvedGuru();
+        $fotoGuruLama = $guru?->foto;
 
         try {
-            $admin->save();
+            DB::transaction(function () use ($admin, $guru, $path, $fotoLama, $logger): void {
+                $admin->foto = $path;
+                $admin->save();
+
+                if ($guru) {
+                    $guru->foto = $path;
+                    $guru->save();
+                }
+
+                $logger->record('admin.profile.photo.updated', $admin, ['foto' => $fotoLama], ['foto' => $path]);
+            });
         } catch (\Throwable $exception) {
             Storage::disk('public')->delete($path);
             report($exception);
@@ -103,8 +116,10 @@ class AdminProfileController extends Controller
 
         session()->put('admin_foto', $path);
 
-        if ($fotoLama && Storage::disk('public')->exists($fotoLama)) {
-            Storage::disk('public')->delete($fotoLama);
+        foreach (array_unique(array_filter([$fotoLama, $fotoGuruLama])) as $oldPhoto) {
+            if ($oldPhoto !== $path && Storage::disk('public')->exists($oldPhoto)) {
+                Storage::disk('public')->delete($oldPhoto);
+            }
         }
 
         return redirect()
@@ -112,23 +127,29 @@ class AdminProfileController extends Controller
             ->with('success', 'Foto profil berhasil diperbarui.');
     }
 
-    public function updateTanggalLahir(Request $request)
+    public function updateTanggalLahir(Request $request, ActivityLogger $logger)
     {
         $data = $request->validate([
             'tanggal_lahir' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
         ]);
 
-        $admin = Admin::with('guru')->findOrFail(session('admin_id'));
+        $admin = Admin::findOrFail(session('admin_id'));
+        $guru = $admin->resolvedGuru();
         $tanggalLahir = $data['tanggal_lahir'] ?? null;
+        $tanggalLahirLama = $admin->tanggal_lahir?->format('Y-m-d');
 
-        DB::transaction(function () use ($admin, $tanggalLahir) {
+        DB::transaction(function () use ($admin, $guru, $tanggalLahir, $logger, $tanggalLahirLama) {
             $admin->tanggal_lahir = $tanggalLahir;
             $admin->save();
 
-            if ($admin->guru) {
-                $admin->guru->tanggal_lahir = $tanggalLahir;
-                $admin->guru->save();
+            if ($guru) {
+                $guru->tanggal_lahir = $tanggalLahir;
+                $guru->save();
             }
+
+            $logger->record('admin.profile.birth_date.updated', $admin, [
+                'tanggal_lahir' => $tanggalLahirLama,
+            ], ['tanggal_lahir' => $tanggalLahir]);
         });
 
         return redirect()

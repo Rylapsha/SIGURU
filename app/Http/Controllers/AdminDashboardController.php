@@ -4,10 +4,11 @@ namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
+use App\Services\SchoolSettingsService;
 
 class AdminDashboardController extends Controller
 {
-    public function index()
+    public function index(SchoolSettingsService $settings)
     {
         // Pastikan admin sudah login.
         if (!session()->has('admin_id')) {
@@ -44,11 +45,9 @@ class AdminDashboardController extends Controller
         });
 
         // Hitung kelengkapan guru pada tahun ajaran dan semester aktif.
-        $waktuJakarta = Carbon::now('Asia/Jakarta');
-        $tahun = $waktuJakarta->year;
-        $tahunMulaiAjaran = $waktuJakarta->month >= 7 ? $tahun : $tahun - 1;
-        $tahunAjaranAktif = $tahunMulaiAjaran . '/' . ($tahunMulaiAjaran + 1);
-        $semesterAktif = $waktuJakarta->month >= 7 ? '1' : '2';
+        $periodeAktif = $settings->activePeriod();
+        $tahunAjaranAktif = $periodeAktif['academic_year'];
+        $semesterAktif = $periodeAktif['semester'];
 
         $dokumenAktif = DB::table('dokumens')
             ->select('guru_id', 'jenis_dokumen', 'mata_pelajaran', 'semester', 'kelas')
@@ -246,6 +245,8 @@ class AdminDashboardController extends Controller
             ->count();
 
         return view('admin.index', compact(
+            'tahunAjaranAktif',
+            'semesterAktif',
             'totalGuru',
             'statistikMapel',
             'jadwalMendatang',

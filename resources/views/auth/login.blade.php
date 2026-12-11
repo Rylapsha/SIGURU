@@ -580,6 +580,12 @@
 
                     @csrf
 
+                    @if (session('success'))
+                    <div role="status" style="background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;border-radius:10px;padding:12px 14px;margin-bottom:20px;font-size:13px;">
+                        {{ session('success') }}
+                    </div>
+                    @endif
+
                     <div class="form-group">
 
                         <label for="username" class="form-label">

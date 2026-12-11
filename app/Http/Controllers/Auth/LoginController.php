@@ -5,13 +5,14 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Models\Guru;
+use App\Services\AccessControlService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class LoginController extends Controller
 {
-    public function login(Request $request)
+    public function login(Request $request, AccessControlService $access)
     {
         $credentials = $request->validate([
             'nip' => ['required', 'string'],
@@ -25,20 +26,27 @@ class LoginController extends Controller
         $admin = Admin::where('username', $username)->first();
 
         if ($admin) {
-            if (! Hash::check($password, $admin->password)) {
+            $linkedGuru = $admin->resolvedGuru();
+            $adminPasswordValid = Hash::check($password, $admin->password);
+            $guruPasswordValid = $linkedGuru && Hash::check($password, $linkedGuru->password);
+
+            if (! $adminPasswordValid && ! $guruPasswordValid) {
                 return back()->withErrors([
                     'nip' => 'Username atau password akun sekolah salah.',
                 ])->onlyInput('nip');
             }
 
-            // Akun admin lama yang belum memiliki nilai role dianggap sebagai Kepala Sekolah.
-            $adminRole = Admin::normalizeRole($admin->role ?? 'kepala_sekolah');
+            if (! $access->hasActiveManagementPosition($admin)) {
+                if ($linkedGuru && $linkedGuru->is_active) {
+                    return $this->loginAsGuru($request, $linkedGuru);
+                }
 
-            if (! in_array($adminRole, Admin::ROLES, true)) {
                 return back()->withErrors([
-                    'nip' => 'Akun sekolah tidak memiliki jabatan yang valid.',
+                    'nip' => 'Akun ini tidak memiliki kewenangan pengelola sekolah yang aktif.',
                 ])->onlyInput('nip');
             }
+
+            $adminRole = $access->sessionRoleForAdmin($admin);
 
             // Akhiri autentikasi Guru jika sebelumnya aktif
             if (Auth::check()) {
@@ -67,7 +75,7 @@ class LoginController extends Controller
                 'admin_foto' => $admin->foto,
                 'admin_role' => $adminRole,
                 'admin_display_name' => $admin->nama_tanpa_gelar,
-                'admin_role_label' => Admin::roleLabelFor($adminRole),
+                'admin_role_label' => $access->roleLabelForAdmin($admin),
             ]);
 
             return redirect()->route('admin.dashboard');
@@ -83,28 +91,7 @@ class LoginController extends Controller
         }
 
         if ($guru && $guru->is_active && Hash::check($password, $guru->password)) {
-            if (Auth::check()) {
-                Auth::logout();
-            }
-
-            $request->session()->forget([
-                'admin_id',
-                'admin_username',
-                'admin_foto',
-                'admin_role',
-                'admin_display_name',
-                'admin_role_label',
-                'guru_activation_pending_id',
-                'guru_activation_pending_fingerprint',
-                'guru_activation_pending_expires_at',
-                'guru_activation_completed_id',
-                'guru_activation_completed_expires_at',
-            ]);
-
-            Auth::login($guru, $request->boolean('remember'));
-            $request->session()->regenerate();
-
-            return redirect()->route('dashboard');
+            return $this->loginAsGuru($request, $guru);
         }
 
         return back()->withErrors([
@@ -136,5 +123,31 @@ class LoginController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('login');
+    }
+
+    private function loginAsGuru(Request $request, Guru $guru)
+    {
+        if (Auth::check()) {
+            Auth::logout();
+        }
+
+        $request->session()->forget([
+            'admin_id',
+            'admin_username',
+            'admin_foto',
+            'admin_role',
+            'admin_display_name',
+            'admin_role_label',
+            'guru_activation_pending_id',
+            'guru_activation_pending_fingerprint',
+            'guru_activation_pending_expires_at',
+            'guru_activation_completed_id',
+            'guru_activation_completed_expires_at',
+        ]);
+
+        Auth::login($guru, $request->boolean('remember'));
+        $request->session()->regenerate();
+
+        return redirect()->route('dashboard');
     }
 }

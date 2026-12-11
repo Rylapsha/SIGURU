@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Support\DisplayName;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -40,6 +41,11 @@ class Guru extends Authenticatable
     public function activation(): HasOne
     {
         return $this->hasOne(GuruActivation::class);
+    }
+
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(UserAssignment::class);
     }
 
     public function getRoleLabelAttribute(): string

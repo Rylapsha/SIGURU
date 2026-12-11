@@ -7,6 +7,8 @@ use App\Models\Guru;
 use App\Models\GuruActivation;
 use App\Services\GuruActivationCodeService;
 use App\Services\GuruActivationExcelExporter;
+use App\Services\ActivityLogger;
+use App\Services\AccessControlService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -78,7 +80,8 @@ class AdminGuruActivationController extends Controller
 
     public function exportAll(
         GuruActivationCodeService $codes,
-        GuruActivationExcelExporter $excel
+        GuruActivationExcelExporter $excel,
+        ActivityLogger $logger
     ) {
         $adminRoleByNip = $this->adminRoleByNip();
         $pendingQuery = Guru::where('is_active', false);
@@ -90,21 +93,23 @@ class AdminGuruActivationController extends Controller
         return $this->export(
             $pendingQuery->orderBy('nama_lengkap')->get(),
             $codes,
-            $excel
+            $excel,
+            $logger
         );
     }
 
     public function exportOne(
         Guru $guru,
         GuruActivationCodeService $codes,
-        GuruActivationExcelExporter $excel
+        GuruActivationExcelExporter $excel,
+        ActivityLogger $logger
     ) {
         abort_if($guru->is_active || $this->adminRoleForGuru($guru), 404);
 
-        return $this->export(collect([$guru]), $codes, $excel);
+        return $this->export(collect([$guru]), $codes, $excel, $logger);
     }
 
-    public function deactivate(Guru $guru)
+    public function deactivate(Guru $guru, ActivityLogger $logger)
     {
         abort_if($this->adminRoleForGuru($guru), 404);
 
@@ -112,19 +117,23 @@ class AdminGuruActivationController extends Controller
             return back()->with('error', 'Akun guru tersebut sudah nonaktif.');
         }
 
-        DB::transaction(function () use ($guru) {
+        DB::transaction(function () use ($guru, $logger) {
             $lockedGuru = Guru::whereKey($guru->id)->lockForUpdate()->firstOrFail();
 
             if ($this->adminRoleForGuru($lockedGuru)) {
                 abort(404);
             }
 
+            $before = ['is_active' => $lockedGuru->is_active];
             $lockedGuru->forceFill([
                 'is_active' => false,
                 'remember_token' => Str::random(60),
             ])->save();
 
             GuruActivation::where('guru_id', $lockedGuru->id)->delete();
+            $logger->record('guru.deactivated', $lockedGuru, $before, [
+                'is_active' => false,
+            ]);
         });
 
         return back()->with('success', 'Akun guru berhasil dinonaktifkan. Data guru tetap tersimpan.');
@@ -133,13 +142,17 @@ class AdminGuruActivationController extends Controller
     private function adminRoleByNip(): array
     {
         $roles = [];
+        $access = app(AccessControlService::class);
 
-        foreach (Admin::query()->get(['nip', 'username', 'role']) as $admin) {
-            foreach ([$admin->nip, $admin->username] as $identity) {
+        foreach (Admin::query()->get() as $admin) {
+            $guru = $admin->resolvedGuru();
+            $roleLabel = $access->roleLabelForAdmin($admin);
+
+            foreach ([$admin->nip, $admin->username, $guru?->nip] as $identity) {
                 $identity = trim((string) $identity);
 
                 if ($identity !== '' && ctype_digit($identity)) {
-                    $roles[$identity] = $admin->role;
+                    $roles[$identity] = $roleLabel;
                 }
             }
         }
@@ -149,23 +162,31 @@ class AdminGuruActivationController extends Controller
 
     private function adminRoleForGuru(Guru $guru): ?string
     {
-        return Admin::query()
-            ->where('nip', $guru->nip)
-            ->orWhere('username', $guru->nip)
-            ->value('role');
+        $admin = Admin::query()->where('guru_id', $guru->id)->first();
+
+        if (! $admin) {
+            $admin = Admin::query()
+                ->whereNull('guru_id')
+                ->where(fn ($query) => $query->where('nip', $guru->nip)
+                    ->orWhere('username', $guru->nip))
+                ->first();
+        }
+
+        return $admin ? app(AccessControlService::class)->roleLabelForAdmin($admin) : null;
     }
 
     private function export(
         Collection $gurus,
         GuruActivationCodeService $codes,
-        GuruActivationExcelExporter $excel
+        GuruActivationExcelExporter $excel,
+        ActivityLogger $logger
     ) {
         if ($gurus->isEmpty()) {
             return back()->with('error', 'Tidak ada akun guru yang menunggu aktivasi.');
         }
 
         try {
-            $workbook = DB::transaction(function () use ($gurus, $codes, $excel) {
+            $workbook = DB::transaction(function () use ($gurus, $codes, $excel, $logger) {
                 $rows = [];
 
                 foreach ($gurus as $candidate) {
@@ -175,10 +196,16 @@ class AdminGuruActivationController extends Controller
                         continue;
                     }
 
+                    $activationCode = $codes->issue($guru, (int) session('admin_id'));
+                    $logger->record('guru.activation_code.issued', $guru, null, [
+                        'guru_id' => $guru->id,
+                        'expires_at' => $guru->activation()->value('expires_at'),
+                    ]);
+
                     $rows[] = [
                         'nip' => $guru->nip,
                         'nama_lengkap' => $guru->nama_lengkap,
-                        'kode_aktivasi' => $codes->issue($guru, (int) session('admin_id')),
+                        'kode_aktivasi' => $activationCode,
                     ];
                 }
 

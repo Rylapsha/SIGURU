@@ -26,7 +26,7 @@
                 <div class="row g-4 mb-5">
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">Nama Lengkap</label>
-                        <div class="form-control bg-light">{{ $admin->guru?->nama_tanpa_gelar ?: ($admin->nama_lengkap ? $admin->nama_tanpa_gelar : $admin->username) }}</div>
+                        <div class="form-control bg-light">{{ $guruProfile?->nama_tanpa_gelar ?: ($admin->nama_lengkap ? $admin->nama_tanpa_gelar : $admin->username) }}</div>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">NIP</label>
@@ -34,11 +34,11 @@
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">Golongan</label>
-                        <div class="form-control bg-light">{{ $admin->guru?->golongan ?: ($admin->golongan ?: 'Tidak ada') }}</div>
+                        <div class="form-control bg-light">{{ $guruProfile?->golongan ?: ($admin->golongan ?: 'Tidak ada') }}</div>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">Mata Pelajaran</label>
-                        <div class="form-control bg-light">{{ $admin->guru?->mata_pelajaran ?: ($admin->mata_pelajaran ?: 'Tidak ada') }}</div>
+                        <div class="form-control bg-light">{{ $guruProfile?->mata_pelajaran ?: ($admin->mata_pelajaran ?: 'Tidak ada') }}</div>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">Peran</label>
@@ -53,7 +53,7 @@
                         id="tanggal_lahir"
                         name="tanggal_lahir"
                         class="form-control @error('tanggal_lahir') is-invalid @enderror"
-                        value="{{ old('tanggal_lahir', ($admin->guru?->tanggal_lahir ?: $admin->tanggal_lahir)?->format('Y-m-d')) }}"
+                        value="{{ old('tanggal_lahir', ($guruProfile?->tanggal_lahir ?: $admin->tanggal_lahir)?->format('Y-m-d')) }}"
                         max="{{ now()->format('Y-m-d') }}">
                     @error('tanggal_lahir')
                     <div class="invalid-feedback">{{ $message }}</div>

@@ -71,7 +71,7 @@
                                                 <i class="bi bi-person-vcard fs-5 text-gray me-2"></i>
                                                 Nama Lengkap
                                             </td>
-                                            <td class="text-gray-800">{{ $admin->guru?->nama_tanpa_gelar ?: ($admin->nama_lengkap ? $admin->nama_tanpa_gelar : $admin->username) }}</td>
+                                            <td class="text-gray-800">{{ $guruProfile?->nama_tanpa_gelar ?: ($admin->nama_lengkap ? $admin->nama_tanpa_gelar : $admin->username) }}</td>
                                         </tr>
                                         <tr>
                                             <td class="text-muted">
@@ -86,7 +86,7 @@
                                                 Tanggal Lahir
                                             </td>
                                             <td>
-                                                {{ ($admin->guru?->tanggal_lahir ?: $admin->tanggal_lahir)?->format('d/m/Y') ?? 'Belum diisi' }}
+                                                {{ ($guruProfile?->tanggal_lahir ?: $admin->tanggal_lahir)?->format('d/m/Y') ?? 'Belum diisi' }}
                                             </td>
                                         </tr>
                                         <tr>
@@ -94,14 +94,14 @@
                                                 <i class="bi bi-award fs-5 text-gray me-2"></i>
                                                 Golongan
                                             </td>
-                                            <td>{{ $admin->guru?->golongan ?: ($admin->golongan ?: 'Tidak ada') }}</td>
+                                            <td>{{ $guruProfile?->golongan ?: ($admin->golongan ?: 'Tidak ada') }}</td>
                                         </tr>
                                         <tr>
                                             <td class="text-muted">
                                                 <i class="bi bi-book fs-5 text-gray me-2"></i>
                                                 Mata Pelajaran
                                             </td>
-                                            <td>{{ $admin->guru?->mata_pelajaran ?: ($admin->mata_pelajaran ?: 'Tidak ada') }}</td>
+                                            <td>{{ $guruProfile?->mata_pelajaran ?: ($admin->mata_pelajaran ?: 'Tidak ada') }}</td>
                                         </tr>
                                         <tr>
                                             <td class="text-muted">

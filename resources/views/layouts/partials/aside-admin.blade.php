@@ -158,16 +158,6 @@
                 </div>
 
                 <div class="menu-item">
-                    <a href="{{ route('admin.aktivasi-guru.index') }}"
-                        class="menu-link {{ request()->routeIs('admin.aktivasi-guru.*') ? 'active' : '' }}">
-                        <span class="menu-icon">
-                            <i class="bi bi-person-lock fs-3"></i>
-                        </span>
-                        <span class="menu-title">Aktivasi Akun Guru</span>
-                    </a>
-                </div>
-
-                <div class="menu-item">
                     <a href="{{ route('admin.mata-pelajaran.index') }}"
                         class="menu-link {{ request()->routeIs('admin.mata-pelajaran.*') ? 'active' : '' }}">
 
@@ -202,6 +192,43 @@
                         <span class="menu-title">Agenda Kegiatan</span>
                     </a>
                 </div>
+
+                @if (app(\App\Services\AccessControlService::class)->allowsAny([
+                    'admin.users.manage', 'admin.users.view', 'admin.settings.manage', 'admin.users.activation',
+                ]))
+                    <div class="menu-item"><div class="menu-content"><div class="separator mx-1 my-4"></div></div></div>
+                    <div class="menu-content p-5"><span class="menu-section text-muted text-uppercase fs-8 ls-1">TATA KELOLA</span></div>
+                @endif
+
+                @permission('admin.users.activation')
+                <div class="menu-item">
+                    <a href="{{ route('admin.aktivasi-guru.index') }}"
+                        class="menu-link {{ request()->routeIs('admin.aktivasi-guru.*') ? 'active' : '' }}">
+                        <span class="menu-icon"><i class="bi bi-person-lock fs-3"></i></span>
+                        <span class="menu-title">Aktivasi Akun Guru</span>
+                    </a>
+                </div>
+                @endpermission
+
+                @if (app(\App\Services\AccessControlService::class)->allowsAny(['admin.users.manage', 'admin.users.view']))
+                <div class="menu-item">
+                    <a href="{{ route('admin.governance.accounts.index') }}"
+                        class="menu-link {{ request()->routeIs('admin.governance.accounts.*') ? 'active' : '' }}">
+                        <span class="menu-icon"><i class="bi bi-person-vcard fs-3"></i></span>
+                        <span class="menu-title">Akun Pengelola</span>
+                    </a>
+                </div>
+                @endif
+
+                @permission('admin.settings.manage')
+                    <div class="menu-item">
+                        <a href="{{ route('admin.governance.settings.show') }}"
+                            class="menu-link {{ request()->routeIs('admin.governance.settings.*') ? 'active' : '' }}">
+                            <span class="menu-icon"><i class="bi bi-gear-fill fs-3"></i></span>
+                            <span class="menu-title">Pengaturan Sekolah</span>
+                        </a>
+                    </div>
+                @endpermission
 
                 <div class="menu-item">
                     <div class="menu-content">

@@ -9,26 +9,6 @@
 @php
 /*
 |--------------------------------------------------------------------------
-| Perhitungan Tahun Ajaran Aktif
-|--------------------------------------------------------------------------
-*/
-$tanggalSekarang = \Carbon\Carbon::now();
-$bulanSekarang = (int) $tanggalSekarang->format('n');
-$tahunSekarang = (int) $tanggalSekarang->format('Y');
-
-$tahunMulaiAjaran = $bulanSekarang >= 7
-? $tahunSekarang
-: $tahunSekarang - 1;
-
-$tahunAjaranAktif = $tahunMulaiAjaran . '/' . ($tahunMulaiAjaran + 1);
-
-$semesterAktif = $bulanSekarang >= 7
-? 'Ganjil'
-: 'Genap';
-
-
-/*
-|--------------------------------------------------------------------------
 | Data Kelengkapan Dokumen
 |--------------------------------------------------------------------------
 */
@@ -110,7 +90,7 @@ $jumlahJadwalMendatang = isset($jadwalMendatang)
                         <span class="dashboard-muted fs-7">
 
                             {{ $tahunAjaranAktif }}
-                            - Semester {{ $semesterAktif }}
+                            - Semester {{ $semesterAktif === '1' ? 'Ganjil' : 'Genap' }}
 
                         </span>
 

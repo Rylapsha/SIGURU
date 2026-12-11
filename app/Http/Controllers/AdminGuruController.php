@@ -8,6 +8,7 @@ use App\Models\Guru;
 use App\Models\KomentarDokumen;
 use App\Models\MataPelajaran;
 use App\Notifications\GuruActivityNotification;
+use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -180,7 +181,7 @@ class AdminGuruController extends Controller
         ));
     }
 
-    public function store(Request $request)
+    public function store(Request $request, ActivityLogger $logger)
     {
         $this->pastikanAdmin();
 
@@ -207,7 +208,7 @@ class AdminGuruController extends Controller
             'mata_pelajaran.exists' => 'Mata pelajaran tidak valid.',
         ]);
 
-        Guru::create([
+        $guru = Guru::create([
             'nip' => trim($validated['nip']),
             'nama_lengkap' => trim($validated['nama_lengkap']),
             'golongan' => trim($validated['golongan']),
@@ -216,13 +217,16 @@ class AdminGuruController extends Controller
             'foto' => null,
             'is_active' => false,
         ]);
+        $logger->record('guru.created', $guru, null, $guru->only([
+            'nip', 'nama_lengkap', 'golongan', 'mata_pelajaran', 'is_active',
+        ]));
 
         return redirect()
             ->route('admin.guru.index')
             ->with('success', 'Data guru berhasil ditambahkan.');
     }
 
-    public function update(Request $request, Guru $guru)
+    public function update(Request $request, Guru $guru, ActivityLogger $logger)
     {
         $this->pastikanAdmin();
 
@@ -253,6 +257,7 @@ class AdminGuruController extends Controller
 
         $mataPelajaran = implode('; ', array_map('trim', $validated['mata_pelajaran']));
 
+        $before = $guru->only(['nip', 'nama_lengkap', 'golongan', 'mata_pelajaran', 'is_active']);
         $guru->fill([
             'nip' => trim($validated['nip']),
             'nama_lengkap' => trim($validated['nama_lengkap']),
@@ -264,6 +269,7 @@ class AdminGuruController extends Controller
         $guru->save();
 
         if ($dataBerubah) {
+            $logger->record('guru.updated', $guru, $before, $guru->only(array_keys($before)));
             $guru->notify(new GuruActivityNotification(
                 'profil_diperbarui',
                 'Data profil diperbarui',
@@ -277,10 +283,15 @@ class AdminGuruController extends Controller
             ->with('success', 'Data guru berhasil diperbarui.');
     }
 
-    public function destroy(Guru $guru)
+    public function destroy(Guru $guru, ActivityLogger $logger)
     {
         $this->pastikanAdmin();
 
+        $before = $guru->only(['nip', 'nama_lengkap', 'golongan', 'mata_pelajaran', 'is_active']);
+        $logger->record('guru.deleted', $guru, $before, null, [
+            'documents_count' => Dokumen::query()->where('guru_id', $guru->id)->count(),
+            'supervisions_count' => \App\Models\Supervisi::query()->where('guru_id', $guru->id)->count(),
+        ]);
         $guru->delete();
 
         return redirect()

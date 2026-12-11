@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Dokumen;
 use App\Models\KomentarDokumen;
+use App\Services\ActivityLogger;
 use App\Services\FileCompressionService;
+use App\Services\SchoolSettingsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -120,7 +122,7 @@ class DokumenController extends Controller
     /**
      * Mengunggah dokumen baru tanpa menimpa dokumen lama.
      */
-    public function store(Request $request, string $jenis)
+    public function store(Request $request, string $jenis, ActivityLogger $logger)
     {
         $selectedFiles = $request->files->get('files', []);
         $selectedFiles = is_array($selectedFiles)
@@ -181,6 +183,7 @@ class DokumenController extends Controller
                 'required',
                 'string',
                 'regex:/^\d{4}\/\d{4}$/',
+                Rule::in(app(SchoolSettingsService::class)->availableAcademicYears()->all()),
                 function ($attribute, $value, $fail) {
                     [$tahunMulai, $tahunSelesai] = explode('/', $value);
 
@@ -208,6 +211,7 @@ class DokumenController extends Controller
                 'Pilih semester untuk dokumen ini terlebih dahulu.',
             'tahun_ajaran.required' => 'Pilih tahun ajaran dokumen terlebih dahulu.',
             'tahun_ajaran.regex' => 'Format tahun ajaran harus seperti 2026/2027.',
+            'tahun_ajaran.in' => 'Tahun ajaran yang dipilih tidak tersedia di riwayat sekolah.',
         ]);
 
         $filesToSave = [];
@@ -234,9 +238,9 @@ class DokumenController extends Controller
         }
 
         try {
-            DB::transaction(function () use ($filesToSave, $validated, $jenisLabel, $isKelasRequired, $isSemesterRequired): void {
+            DB::transaction(function () use ($filesToSave, $validated, $jenisLabel, $isKelasRequired, $isSemesterRequired, $logger): void {
                 foreach ($filesToSave as $upload) {
-                    Dokumen::create([
+                    $dokumen = Dokumen::create([
                         'guru_id' => Auth::id(),
                         'jenis_dokumen' => $jenisLabel,
                         'kelas' => $isKelasRequired
@@ -249,6 +253,15 @@ class DokumenController extends Controller
                         'tahun_ajaran' => $validated['tahun_ajaran'],
                         'nama_file' => $upload['file']->getClientOriginalName(),
                         'file_path' => $upload['path'],
+                    ]);
+
+                    $logger->record('guru.document.uploaded', $dokumen, null, [
+                        'jenis_dokumen' => $dokumen->jenis_dokumen,
+                        'kelas' => $dokumen->kelas,
+                        'mata_pelajaran' => $dokumen->mata_pelajaran,
+                        'semester' => $dokumen->semester,
+                        'tahun_ajaran' => $dokumen->tahun_ajaran,
+                        'nama_file' => $dokumen->nama_file,
                     ]);
                 }
             });
@@ -311,18 +324,26 @@ class DokumenController extends Controller
     /**
      * Menghapus dokumen.
      */
-    public function destroy(Dokumen $dokumen)
+    public function destroy(Dokumen $dokumen, ActivityLogger $logger)
     {
         $this->otorisasiDokumen($dokumen);
 
-        if (Storage::disk('public')->exists($dokumen->file_path)) {
-            Storage::disk('public')->delete($dokumen->file_path);
-        }
+        $before = $dokumen->only([
+            'jenis_dokumen', 'kelas', 'mata_pelajaran', 'semester', 'tahun_ajaran', 'nama_file',
+        ]);
 
+        $filePath = $dokumen->file_path;
         $jenis = $dokumen->jenis_dokumen;
         $redirectType = $this->slugJenisDokumen($jenis);
 
-        $dokumen->delete();
+        DB::transaction(function () use ($dokumen, $before, $logger): void {
+            $logger->record('guru.document.deleted', $dokumen, $before, null);
+            $dokumen->delete();
+        });
+
+        if (Storage::disk('public')->exists($filePath)) {
+            Storage::disk('public')->delete($filePath);
+        }
 
         return redirect()
             ->route('dokumen.kategori', ['jenis' => $redirectType])
@@ -449,15 +470,7 @@ class DokumenController extends Controller
         $mataPelajaranDefault = count($mataPelajaranList) === 1
             ? $mataPelajaranList[0]
             : '';
-        $tahunAjaranOptions = Dokumen::where('guru_id', Auth::id())
-            ->whereNotNull('tahun_ajaran')
-            ->distinct()
-            ->orderByDesc('tahun_ajaran')
-            ->pluck('tahun_ajaran')
-            ->push($tahunAjaranAktif)
-            ->unique()
-            ->sortDesc()
-            ->values();
+        $tahunAjaranOptions = app(SchoolSettingsService::class)->availableAcademicYears();
 
         // Komentar hanya diambil untuk dokumen pada kategori yang sedang dibuka.
         $komentarPerDokumen = KomentarDokumen::whereIn(
@@ -487,9 +500,6 @@ class DokumenController extends Controller
 
     private function tahunAjaranAktif(): string
     {
-        $tahun = now()->year;
-        $tahunMulai = now()->month >= 7 ? $tahun : $tahun - 1;
-
-        return $tahunMulai . '/' . ($tahunMulai + 1);
+        return app(SchoolSettingsService::class)->activePeriod()['academic_year'];
     }
 }

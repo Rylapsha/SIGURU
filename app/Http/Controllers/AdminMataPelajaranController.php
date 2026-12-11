@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\MataPelajaran;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use App\Services\ActivityLogger;
 
 class AdminMataPelajaranController extends Controller
 {
@@ -23,7 +24,7 @@ class AdminMataPelajaranController extends Controller
         return view('admin.mata-pelajaran.index', compact('mataPelajarans'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request, ActivityLogger $logger)
     {
         $this->pastikanAdmin();
 
@@ -41,15 +42,16 @@ class AdminMataPelajaranController extends Controller
                 ->withInput();
         }
 
-        MataPelajaran::create([
+        $mataPelajaran = MataPelajaran::create([
             'nama' => trim($request->nama),
         ]);
+        $logger->record('subject.created', $mataPelajaran, null, ['nama' => $mataPelajaran->nama]);
 
         return redirect()->route('admin.mata-pelajaran.index')
             ->with('success', 'Mata pelajaran berhasil ditambahkan.');
     }
 
-    public function update(Request $request, MataPelajaran $mataPelajaran)
+    public function update(Request $request, MataPelajaran $mataPelajaran, ActivityLogger $logger)
     {
         $this->pastikanAdmin();
 
@@ -72,19 +74,23 @@ class AdminMataPelajaranController extends Controller
                 ->withInput();
         }
 
+        $before = ['nama' => $mataPelajaran->nama];
         $mataPelajaran->update([
             'nama' => trim($request->nama),
         ]);
+        $logger->record('subject.updated', $mataPelajaran, $before, ['nama' => $mataPelajaran->nama]);
 
         return redirect()->route('admin.mata-pelajaran.index')
             ->with('success', 'Mata pelajaran berhasil diperbarui.');
     }
 
-    public function destroy(MataPelajaran $mataPelajaran)
+    public function destroy(MataPelajaran $mataPelajaran, ActivityLogger $logger)
     {
         $this->pastikanAdmin();
 
+        $before = ['nama' => $mataPelajaran->nama];
         $mataPelajaran->delete();
+        $logger->record('subject.deleted', $mataPelajaran, $before, null);
 
         return redirect()->route('admin.mata-pelajaran.index')
             ->with('success', 'Mata pelajaran berhasil dihapus.');

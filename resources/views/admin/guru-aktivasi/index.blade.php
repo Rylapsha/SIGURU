@@ -90,7 +90,7 @@
                             <td>{{ $guru->nip }}</td>
                             <td>
                                 @if ($adminRole)
-                                <span class="badge badge-light-primary">{{ \App\Models\Admin::roleLabelFor($adminRole) }}</span>
+                                <span class="badge badge-light-primary">{{ $adminRole }}</span>
                                 @elseif ($guru->is_active)
                                 <span class="badge badge-light-success">Sudah diaktivasi</span>
                                 @else

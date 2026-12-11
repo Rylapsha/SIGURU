@@ -659,6 +659,16 @@
             box-shadow: 0 12px 32px rgba(16, 24, 40, 0.12);
         }
 
+        .siguru-portal-select-menu {
+            position: fixed;
+            top: 0;
+            right: auto;
+            left: 0;
+            z-index: 1080;
+            max-width: calc(100vw - 16px);
+            max-height: min(320px, calc(100vh - 16px));
+        }
+
         .swal2-popup .swal2-select {
             display: none !important;
         }

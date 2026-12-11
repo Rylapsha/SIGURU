@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AgendaKegiatan;
 use App\Models\Guru;
 use App\Notifications\GuruActivityNotification;
+use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -53,7 +54,7 @@ class AdminAgendaKegiatanController extends Controller
         return view('admin.agenda.index', compact('agenda'));
     }
 
-    public function store(Request $request)
+    public function store(Request $request, ActivityLogger $logger)
     {
         $this->pastikanAdmin();
 
@@ -89,6 +90,9 @@ class AdminAgendaKegiatanController extends Controller
             'keterangan' => $request->keterangan ? trim($request->keterangan) : null,
             'status' => 'terjadwal',
         ]);
+        $logger->record('agenda.created', $agendaKegiatan, null, $agendaKegiatan->only([
+            'judul', 'tanggal', 'jam', 'lokasi', 'keterangan', 'status',
+        ]));
 
         $detailAgenda = 'Agenda kegiatan baru: "'.$agendaKegiatan->judul.'"';
 
@@ -105,7 +109,7 @@ class AdminAgendaKegiatanController extends Controller
             ->with('success', 'Agenda kegiatan berhasil ditambahkan.');
     }
 
-    public function update(Request $request, AgendaKegiatan $agendaKegiatan)
+    public function update(Request $request, AgendaKegiatan $agendaKegiatan, ActivityLogger $logger)
     {
         $this->pastikanAdmin();
 
@@ -135,6 +139,7 @@ class AdminAgendaKegiatanController extends Controller
                 ->withInput();
         }
 
+        $before = $agendaKegiatan->only(['judul', 'tanggal', 'jam', 'lokasi', 'keterangan', 'status']);
         $agendaKegiatan->update([
             'judul' => trim($request->judul),
             'tanggal' => $request->tanggal,
@@ -143,16 +148,19 @@ class AdminAgendaKegiatanController extends Controller
             'keterangan' => $request->keterangan ? trim($request->keterangan) : null,
             'status' => trim($request->status ?: 'terjadwal'),
         ]);
+        $logger->record('agenda.updated', $agendaKegiatan, $before, $agendaKegiatan->only(array_keys($before)));
 
         return redirect()->route('admin.agenda.index')
             ->with('success', 'Agenda kegiatan berhasil diperbarui.');
     }
 
-    public function destroy(AgendaKegiatan $agendaKegiatan)
+    public function destroy(AgendaKegiatan $agendaKegiatan, ActivityLogger $logger)
     {
         $this->pastikanAdmin();
 
+        $before = $agendaKegiatan->only(['judul', 'tanggal', 'jam', 'lokasi', 'keterangan', 'status']);
         $agendaKegiatan->delete();
+        $logger->record('agenda.deleted', $agendaKegiatan, $before, null);
 
         return redirect()->route('admin.agenda.index')
             ->with('success', 'Agenda kegiatan berhasil dihapus.');

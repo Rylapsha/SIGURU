@@ -103,7 +103,7 @@ class AdministratorRolesAuthenticationTest extends TestCase
             'role' => 'wakil_kurikulum',
         ]);
         $this->assertTrue(Hash::check(
-            'admin123',
+            'kepalasekolah123',
             Admin::where('username', '196801261990032005')->value('password')
         ));
         $this->assertTrue(Hash::check(
