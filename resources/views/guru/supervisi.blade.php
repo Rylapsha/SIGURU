@@ -237,8 +237,8 @@
     </div>
 
     {{-- RIWAYAT SUPERVISI --}}
-    <div class="card dashboard-panel mt-10">
-        <div class="card-header border-0 pt-5 d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div class="card dashboard-panel table-filter-panel mt-10">
+        <div class="card-header border-0 pt-5 d-flex justify-content-between align-items-center flex-wrap gap-3 table-filter-layer">
             <h3 class="card-title fw-bold text-gray-800 mb-0">
                 Riwayat Supervisi
             </h3>
@@ -479,7 +479,7 @@
         const endValue = endInput.val();
         const pickerOptions = {
             autoUpdateInput: false,
-            parentEl: '#guru-supervisi-filter-menu'
+            parentEl: 'body'
         };
 
         if (startValue && endValue) {

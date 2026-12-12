@@ -5,8 +5,8 @@
 
 @section('content')
 <div class="container-fluid py-5">
-    <section class="card dashboard-panel activation-guru-panel">
-        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <section class="card dashboard-panel activation-guru-panel table-filter-panel">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3 table-filter-layer">
             <h2 class="card-title m-0">Status Aktivasi Akun Guru</h2>
 
             <div class="activation-guru-toolbar">

@@ -757,6 +757,19 @@ body#kt_body {
     -webkit-overflow-scrolling: touch;
 }
 
+#kt_page_content .table-filter-layer {
+    position: relative;
+    z-index: 5;
+}
+
+#kt_page_content .table-filter-panel {
+    overflow: visible;
+}
+
+#kt_page_content .table-filter-layer .dropdown-menu {
+    z-index: 1060;
+}
+
 #kt_page_content .table {
     margin-bottom: 0;
     color: var(--siguru-ink);

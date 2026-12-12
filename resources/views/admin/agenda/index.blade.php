@@ -8,7 +8,7 @@
 <div class="container-fluid py-5 admin-agenda">
 
     {{-- DAFTAR AGENDA --}}
-    <section class="card dashboard-panel agenda-panel">
+    <section class="card dashboard-panel agenda-panel table-filter-panel">
 
         {{-- JUDUL DAFTAR AGENDA --}}
         <div class="agenda-heading">
@@ -16,7 +16,7 @@
         </div>
 
         {{-- TOMBOL TAMBAH AGENDA DAN FILTER --}}
-        <div class="agenda-toolbar">
+        <div class="agenda-toolbar table-filter-layer">
 
             <button
                 type="button"
@@ -120,8 +120,8 @@
                         <th class="min-w-220px">Kegiatan</th>
                         <th class="min-w-120px">Waktu</th>
                         <th class="min-w-150px">Lokasi</th>
-                        <th class="min-w-130px">Status</th>
-                        <th class="text-end min-w-180px">Aksi</th>
+                        <th class="min-w-120px">Status</th>
+                        <th class="text-end min-w-120px">Aksi</th>
                     </tr>
                 </thead>
 
@@ -177,25 +177,32 @@
 
                         {{-- STATUS --}}
                         <td>
-                            <span class="badge {{ $statusBadgeClass }}">
-                                {{ ucfirst($statusValue) }}
-                            </span>
+                            <form
+                                method="POST"
+                                action="{{ route('admin.agenda.status.update', $item->id) }}"
+                                class="agenda-status-form">
+
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="status" value="{{ $statusValue }}">
+
+                                <button
+                                    type="button"
+                                    class="agenda-status-trigger badge {{ $statusBadgeClass }}"
+                                    aria-label="Status agenda: {{ ucfirst($statusValue) }}. Klik untuk mengubah."
+                                    aria-haspopup="menu"
+                                    aria-controls="agenda-status-menu"
+                                    aria-expanded="false"
+                                    onclick="toggleAgendaStatusMenu(this)">
+                                    <span>{{ ucfirst($statusValue) }}</span>
+                                    <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                                </button>
+                            </form>
                         </td>
 
                         {{-- AKSI --}}
                         <td class="text-end">
                             <div class="d-flex justify-content-end gap-2 flex-wrap">
-
-                                <button
-                                    type="button"
-                                    class="btn btn-sm btn-light-primary d-inline-flex align-items-center gap-2"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#editAgendaModal{{ $item->id }}"
-                                    title="Edit Agenda">
-
-                                    <i class="bi bi-pencil-square fs-2"></i>
-                                    <span class="fw-semibold">Edit</span>
-                                </button>
 
                                 <button
                                     type="button"
@@ -235,190 +242,24 @@
             </table>
         </div>
 
+        <div id="agenda-status-menu" class="dropdown-menu shadow-sm p-2" role="menu"
+            aria-label="Pilih status agenda" aria-hidden="true">
+            <button type="button" class="dropdown-item" role="menuitemradio"
+                data-status-value="terjadwal" aria-checked="false">Terjadwal</button>
+            <button type="button" class="dropdown-item" role="menuitemradio"
+                data-status-value="selesai" aria-checked="false">Selesai</button>
+            <button type="button" class="dropdown-item" role="menuitemradio"
+                data-status-value="dibatalkan" aria-checked="false">Dibatalkan</button>
+        </div>
+
         <div class="mt-4">
             @include('partials.table-pagination', ['paginator' => $agenda])
         </div>
 
     </section>
 
-    {{-- MODAL EDIT DAN HAPUS --}}
+    {{-- MODAL HAPUS --}}
     @foreach ($agenda as $item)
-
-    {{-- MODAL EDIT AGENDA --}}
-    <div
-        class="modal fade"
-        id="editAgendaModal{{ $item->id }}"
-        tabindex="-1"
-        aria-hidden="true">
-
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content">
-
-                <form
-                    method="POST"
-                    action="{{ route('admin.agenda.update', $item->id) }}">
-
-                    @csrf
-                    @method('PUT')
-
-                    <div class="modal-header">
-                        <h5 class="modal-title fw-bold">
-                            <i class="bi bi-pencil-square text-primary me-2"></i>
-                            Edit Agenda Kegiatan
-                        </h5>
-
-                        <button
-                            type="button"
-                            class="btn-close"
-                            data-bs-dismiss="modal"
-                            aria-label="Close">
-                        </button>
-                    </div>
-
-                    <div class="modal-body row g-3">
-
-                        <div class="col-md-8">
-                            <label
-                                for="edit-judul-{{ $item->id }}"
-                                class="form-label fw-semibold">
-                                Judul Kegiatan
-                            </label>
-
-                            <input
-                                type="text"
-                                id="edit-judul-{{ $item->id }}"
-                                name="judul"
-                                class="form-control"
-                                value="{{ old('judul', $item->judul) }}"
-                                required>
-                        </div>
-
-                        <div class="col-md-4">
-                            <label
-                                for="edit-status-{{ $item->id }}"
-                                class="form-label fw-semibold">
-                                Status
-                            </label>
-
-                            <select
-                                id="edit-status-{{ $item->id }}"
-                                name="status"
-                                class="form-select"
-                                required>
-
-                                <option value="terjadwal" {{ old('status', $item->status) === 'terjadwal' ? 'selected' : '' }}>
-                                    Terjadwal
-                                </option>
-
-                                <option value="selesai" {{ old('status', $item->status) === 'selesai' ? 'selected' : '' }}>
-                                    Selesai
-                                </option>
-
-                                <option value="dibatalkan" {{ old('status', $item->status) === 'dibatalkan' ? 'selected' : '' }}>
-                                    Dibatalkan
-                                </option>
-                            </select>
-                        </div>
-
-                        <div class="col-md-4">
-                            <label
-                                for="edit-tanggal-{{ $item->id }}"
-                                class="form-label fw-semibold">
-                                Tanggal
-                            </label>
-
-                            <div class="input-group">
-                                <span class="input-group-text">
-                                    <i class="bi bi-calendar3"></i>
-                                </span>
-
-                                <input
-                                    type="text"
-                                    id="edit-tanggal-{{ $item->id }}"
-                                    name="tanggal"
-                                    class="form-control"
-                                    data-date-picker="single"
-                                    placeholder="YYYY-MM-DD"
-                                    pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}"
-                                    title="Gunakan format YYYY-MM-DD"
-                                    autocomplete="off"
-                                    value="{{ old('tanggal', $item->tanggal) }}"
-                                    required>
-                            </div>
-                        </div>
-
-                        <div class="col-md-4">
-                            <label
-                                for="edit-jam-{{ $item->id }}"
-                                class="form-label fw-semibold">
-                                Jam
-                            </label>
-
-                            <input
-                                type="time"
-                                id="edit-jam-{{ $item->id }}"
-                                name="jam"
-                                class="form-control"
-                                value="{{ old('jam', $item->jam ? substr((string) $item->jam, 0, 5) : '') }}"
-                                required>
-                        </div>
-
-                        <div class="col-md-4">
-                            <label
-                                for="edit-lokasi-{{ $item->id }}"
-                                class="form-label fw-semibold">
-                                Lokasi
-                            </label>
-
-                            <input
-                                type="text"
-                                id="edit-lokasi-{{ $item->id }}"
-                                name="lokasi"
-                                class="form-control"
-                                value="{{ old('lokasi', $item->lokasi) }}"
-                                placeholder="Ruang 1 / Aula"
-                                required>
-                        </div>
-
-                        <div class="col-12">
-                            <label
-                                for="edit-keterangan-{{ $item->id }}"
-                                class="form-label fw-semibold">
-                                Keterangan (opsional)
-                            </label>
-
-                            <textarea
-                                id="edit-keterangan-{{ $item->id }}"
-                                name="keterangan"
-                                class="form-control"
-                                rows="3"
-                                placeholder="Tambahkan keterangan kegiatan (opsional)">{{ old('keterangan', $item->keterangan) }}</textarea>
-                        </div>
-
-                    </div>
-
-                    <div class="modal-footer">
-                        <button
-                            type="button"
-                            class="btn btn-light"
-                            data-bs-dismiss="modal">
-                            Batal
-                        </button>
-
-                        <button
-                            type="submit"
-                            class="btn btn-primary">
-
-                            <i class="bi bi-check-lg me-1"></i>
-                            Simpan Perubahan
-                        </button>
-                    </div>
-
-                </form>
-
-            </div>
-        </div>
-    </div>
 
     {{-- MODAL HAPUS AGENDA --}}
     <div
@@ -773,6 +614,47 @@
         vertical-align: middle;
     }
 
+    .admin-agenda .agenda-status-form {
+        margin: 0;
+    }
+
+    .admin-agenda .agenda-status-trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 0;
+        max-width: 190px;
+        min-height: 0;
+        padding: 0.5em 0.75em;
+        border: 0;
+        line-height: 1;
+        cursor: pointer;
+        box-shadow: none;
+        transition: box-shadow .2s ease;
+    }
+
+    .admin-agenda .agenda-status-trigger:hover {
+        filter: brightness(0.97);
+    }
+
+    .admin-agenda .agenda-status-trigger:focus-visible {
+        box-shadow: 0 0 0 3px rgba(40, 120, 255, 0.12);
+        outline: none;
+    }
+
+    #agenda-status-menu {
+        position: fixed;
+        z-index: 1080;
+        min-width: 180px;
+        max-width: calc(100vw - 16px);
+        max-height: min(220px, calc(100vh - 16px));
+        overflow-y: auto;
+    }
+
+    #agenda-status-menu .dropdown-item {
+        border-radius: 0.475rem;
+    }
+
     /* TOMBOL */
     .admin-agenda .btn:not(.dashboard-action-btn) {
         padding: 0.75rem 1rem;
@@ -895,6 +777,191 @@
 
 @push('scripts')
 <script>
+    const agendaStatusMenu = document.getElementById('agenda-status-menu');
+    let activeAgendaStatusButton = null;
+
+    if (agendaStatusMenu) {
+        document.body.appendChild(agendaStatusMenu);
+    }
+
+    function closeAgendaStatusMenu(restoreFocus = false) {
+        if (!agendaStatusMenu) {
+            return;
+        }
+
+        agendaStatusMenu.classList.remove('show');
+        agendaStatusMenu.setAttribute('aria-hidden', 'true');
+        agendaStatusMenu.style.top = '';
+        agendaStatusMenu.style.left = '';
+
+        const button = activeAgendaStatusButton;
+        activeAgendaStatusButton = null;
+
+        if (button) {
+            button.setAttribute('aria-expanded', 'false');
+            if (restoreFocus) {
+                button.focus({ preventScroll: true });
+            }
+        }
+    }
+
+    function toggleAgendaStatusMenu(button) {
+        if (!agendaStatusMenu) {
+            return;
+        }
+
+        if (activeAgendaStatusButton === button && agendaStatusMenu.classList.contains('show')) {
+            closeAgendaStatusMenu();
+            return;
+        }
+
+        closeAgendaStatusMenu();
+        activeAgendaStatusButton = button;
+
+        const statusInput = button.form?.querySelector('input[name="status"]');
+        const currentStatus = statusInput?.value;
+
+        agendaStatusMenu.querySelectorAll('[data-status-value]').forEach(function(option) {
+            const isCurrent = option.dataset.statusValue === currentStatus;
+            option.classList.toggle('active', isCurrent);
+            option.setAttribute('aria-checked', String(isCurrent));
+        });
+
+        agendaStatusMenu.classList.add('show');
+        agendaStatusMenu.setAttribute('aria-hidden', 'false');
+        button.setAttribute('aria-expanded', 'true');
+
+        const buttonRect = button.getBoundingClientRect();
+        const menuRect = agendaStatusMenu.getBoundingClientRect();
+        const viewportPadding = 8;
+        const menuGap = 4;
+        const fitsAbove = buttonRect.top >= menuRect.height + menuGap + viewportPadding;
+        const fitsBelow = buttonRect.bottom + menuRect.height + menuGap <= window.innerHeight - viewportPadding;
+        const shouldOpenAbove = !fitsBelow && fitsAbove;
+        const top = shouldOpenAbove
+            ? buttonRect.top - menuRect.height - menuGap
+            : Math.min(buttonRect.bottom + menuGap, window.innerHeight - menuRect.height - viewportPadding);
+        const left = Math.max(
+            viewportPadding,
+            Math.min(buttonRect.left, window.innerWidth - menuRect.width - viewportPadding)
+        );
+
+        agendaStatusMenu.style.top = `${Math.max(viewportPadding, top)}px`;
+        agendaStatusMenu.style.left = `${left}px`;
+
+        const selectedOption = Array.from(
+            agendaStatusMenu.querySelectorAll('[data-status-value]')
+        ).find(function(option) {
+            return option.dataset.statusValue === currentStatus;
+        });
+
+        (selectedOption || agendaStatusMenu.querySelector('[data-status-value]'))
+            ?.focus({ preventScroll: true });
+    }
+
+    if (agendaStatusMenu) {
+        agendaStatusMenu.addEventListener('focusout', function(event) {
+            if (
+                agendaStatusMenu.classList.contains('show')
+                && !agendaStatusMenu.contains(event.relatedTarget)
+            ) {
+                closeAgendaStatusMenu();
+            }
+        });
+
+        agendaStatusMenu.addEventListener('click', function(event) {
+            const option = event.target.closest('[data-status-value]');
+            const button = activeAgendaStatusButton;
+
+            if (!option || !button) {
+                return;
+            }
+
+            closeAgendaStatusMenu(true);
+            confirmAgendaStatusChange(button, option.dataset.statusValue);
+        });
+
+        document.addEventListener('click', function(event) {
+            if (
+                agendaStatusMenu.classList.contains('show')
+                && !agendaStatusMenu.contains(event.target)
+                && !event.target.closest('.agenda-status-trigger')
+            ) {
+                closeAgendaStatusMenu();
+            }
+        });
+
+        document.addEventListener('keydown', function(event) {
+            if (!agendaStatusMenu.classList.contains('show')) {
+                return;
+            }
+
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                closeAgendaStatusMenu(true);
+                return;
+            }
+
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                const options = Array.from(
+                    agendaStatusMenu.querySelectorAll('[data-status-value]')
+                );
+                const currentIndex = options.indexOf(document.activeElement);
+                const offset = event.key === 'ArrowDown' ? 1 : -1;
+                const nextIndex = (currentIndex + offset + options.length) % options.length;
+
+                event.preventDefault();
+                options[nextIndex]?.focus();
+            }
+        });
+
+        window.addEventListener('scroll', function() {
+            closeAgendaStatusMenu(true);
+        }, true);
+        window.addEventListener('resize', function() {
+            closeAgendaStatusMenu(true);
+        });
+    }
+
+    function confirmAgendaStatusChange(button, newStatus) {
+        const form = button.form;
+        const statusInput = form?.querySelector('input[name="status"]');
+
+        if (!form || !statusInput) {
+            return;
+        }
+
+        if (newStatus === statusInput.value) {
+            return;
+        }
+
+        const statusLabels = {
+            terjadwal: 'Terjadwal',
+            selesai: 'Selesai',
+            dibatalkan: 'Dibatalkan'
+        };
+
+        window.Swal.fire({
+            icon: 'question',
+            title: 'Ubah status agenda?',
+            html: 'Status akan diubah menjadi <strong>' + statusLabels[newStatus] + '</strong>.',
+            showCancelButton: true,
+            confirmButtonText: 'Ya, ubah status',
+            cancelButtonText: 'Batal',
+            reverseButtons: true,
+            buttonsStyling: false,
+            customClass: {
+                confirmButton: 'swal-confirm-btn',
+                cancelButton: 'swal-cancel-btn'
+            }
+        }).then(function(result) {
+            if (result.isConfirmed) {
+                statusInput.value = newStatus;
+                form.submit();
+            }
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
         if (!window.jQuery || !window.initSiguruDatePicker || !window.moment) {
             console.error('Komponen filter tanggal agenda gagal dimuat.');
@@ -914,7 +981,7 @@
         const endValue = endInput.val();
         const pickerOptions = {
             autoUpdateInput: false,
-            parentEl: '#agenda-filter-menu'
+            parentEl: 'body'
         };
 
         if (startValue && endValue) {

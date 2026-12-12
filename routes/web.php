@@ -353,8 +353,8 @@ Route::prefix('admin')
             ->name('agenda.store')
             ->middleware('permission:admin.agenda.manage');
 
-        Route::put('/agenda-kegiatan/{agendaKegiatan}', [AdminAgendaKegiatanController::class, 'update'])
-            ->name('agenda.update')
+        Route::patch('/agenda-kegiatan/{agendaKegiatan}/status', [AdminAgendaKegiatanController::class, 'updateStatus'])
+            ->name('agenda.status.update')
             ->middleware('permission:admin.agenda.manage');
 
         Route::delete('/agenda-kegiatan/{agendaKegiatan}', [AdminAgendaKegiatanController::class, 'destroy'])

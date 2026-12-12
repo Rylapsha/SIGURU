@@ -1,7 +1,16 @@
 <style>
     .daterangepicker {
         z-index: 3002 !important;
-        max-width: calc(100vw - 16px) !important;
+        width: 420px !important;
+        max-width: calc(100vw - 32px) !important;
+        max-height: calc(100vh - 32px);
+        max-height: calc(100dvh - 32px);
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: #b8c9dc transparent;
         color: #1d3557;
         font-family: inherit;
         line-height: 1.4;
@@ -22,7 +31,19 @@
 
     .daterangepicker .drp-calendar {
         box-sizing: border-box;
-        max-width: 278px;
+        max-width: none;
+    }
+
+    .daterangepicker .drp-calendar.right {
+        display: none !important;
+    }
+
+    .daterangepicker.show-calendar .drp-calendar.left {
+        float: none !important;
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        padding: 8px 12px !important;
     }
 
     .daterangepicker .calendar-table {
@@ -70,7 +91,7 @@
     .daterangepicker .calendar-table th,
     .daterangepicker .calendar-table td {
         box-sizing: border-box;
-        width: 32px;
+        width: auto;
         min-width: 32px;
         height: 34px;
         padding: 4px 2px;
@@ -80,6 +101,11 @@
         text-align: center;
         vertical-align: middle;
         white-space: nowrap;
+    }
+
+    #kt_page_content .daterangepicker .calendar-table table th,
+    #kt_page_content .daterangepicker .calendar-table table td {
+        padding: 4px 2px !important;
     }
 
     .daterangepicker .calendar-table th.month {
@@ -92,6 +118,7 @@
 
     .daterangepicker .calendar-table th.prev,
     .daterangepicker .calendar-table th.next {
+        width: 32px;
         min-width: 32px;
     }
 
@@ -175,9 +202,22 @@
         background-color: #fff;
     }
 
+    #kt_page_content .daterangepicker select.monthselect,
+    #kt_page_content .daterangepicker select.yearselect {
+        height: 28px !important;
+        min-height: 28px !important;
+        padding: 3px 5px !important;
+        font-size: 0.8125rem !important;
+        line-height: 1.25 !important;
+    }
+
     .daterangepicker .drp-buttons {
         box-sizing: border-box;
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
         padding: 8px 12px;
+        background-color: #fff;
         line-height: 1.4;
         border-top: 1px solid #dfeeff;
     }
@@ -215,15 +255,18 @@
         border-radius: 6px !important;
     }
 
-    @media (max-width: 767.98px) {
+    .daterangepicker .drp-buttons .applyBtn:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+    }
+
+    @media (max-width: 575.98px) {
         .daterangepicker {
-            width: calc(100vw - 16px) !important;
-            max-width: 360px !important;
-            max-height: calc(100vh - 16px);
-            overflow-y: auto;
+            width: calc(100vw - 32px) !important;
+            max-width: calc(100vw - 32px) !important;
         }
 
-        .daterangepicker.show-calendar .ranges {
+        .daterangepicker.show-calendar.show-ranges .ranges {
             float: none !important;
             width: auto !important;
             height: auto !important;
@@ -231,17 +274,6 @@
             margin: 0 0 6px;
             overflow-y: auto;
         }
-
-        .daterangepicker.show-calendar .drp-calendar {
-            float: none !important;
-            display: block;
-            width: 100% !important;
-            max-width: 100% !important;
-            padding: 8px !important;
-        }
-
-        .daterangepicker.show-calendar .drp-calendar.right {
-            margin-left: 0 !important;
-        }
     }
+
 </style>

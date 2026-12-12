@@ -234,9 +234,9 @@
     </div>
 
     {{-- DAFTAR DAN FILTER DOKUMEN --}}
-    <div class="card">
+    <div class="card table-filter-panel">
 
-        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-3 table-filter-layer">
 
             <h3 class="card-title fw-bold mb-0">
                 Daftar {{ $label }}

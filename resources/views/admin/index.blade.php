@@ -421,6 +421,8 @@ $jumlahJadwalMendatang = isset($jadwalMendatang)
                                     id="supervisiDateRange"
                                     class="form-control"
                                     placeholder="Pilih rentang tanggal"
+                                    aria-label="Pilih rentang tanggal supervisi"
+                                    readonly
                                     autocomplete="off">
 
                             </div>
@@ -1976,39 +1978,7 @@ $jumlahJadwalMendatang = isset($jadwalMendatang)
 
             window.initSiguruDatePicker(dateRangeInput, {
 
-                autoUpdateInput: false,
-
-                ranges: {
-
-                    'Bulan Ini': [
-
-                        window.moment().startOf('month'),
-                        window.moment().endOf('month')
-
-                    ],
-
-                    '3 Bulan Terakhir': [
-
-                        window.moment().subtract(2, 'months').startOf('month'),
-                        window.moment().endOf('month')
-
-                    ],
-
-                    '6 Bulan Terakhir': [
-
-                        window.moment().subtract(5, 'months').startOf('month'),
-                        window.moment().endOf('month')
-
-                    ],
-
-                    'Tahun Ini': [
-
-                        window.moment().startOf('year'),
-                        window.moment().endOf('year')
-
-                    ]
-
-                }
+                autoUpdateInput: false
 
             });
 

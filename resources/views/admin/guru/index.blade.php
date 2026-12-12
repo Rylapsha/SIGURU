@@ -6,13 +6,13 @@
 @section('content')
 <div class="container-fluid py-5">
 
-    <div class="card dashboard-panel overflow-hidden">
+    <div class="card dashboard-panel table-filter-panel">
         <div class="card-body p-5">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-5">
                 <h3 class="m-5">Daftar Guru</h3>
             </div>
 
-            <form action="{{ route('admin.guru.index') }}" method="GET" class="mb-5">
+            <form action="{{ route('admin.guru.index') }}" method="GET" class="mb-5 table-filter-layer">
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-5 px-2">
 
                     {{-- Tambah Guru di Kiri --}}

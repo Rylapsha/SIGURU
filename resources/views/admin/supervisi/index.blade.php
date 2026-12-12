@@ -41,12 +41,12 @@
     </div>
 
     {{-- DAFTAR SUPERVISI --}}
-    <section class="card dashboard-panel supervisi-panel">
+    <section class="card dashboard-panel supervisi-panel table-filter-panel">
         <div class="section-heading">
             <h3 class="card-title dashboard-heading fw-bold mb-1">Daftar Supervisi</h3>
         </div>
 
-        <form action="{{ route('admin.supervisi.index') }}" method="GET" class="supervisi-table-toolbar">
+        <form action="{{ route('admin.supervisi.index') }}" method="GET" class="supervisi-table-toolbar table-filter-layer">
             <a
                 href="{{ route('admin.supervisi.create') }}"
                 class="btn btn-light-primary dashboard-action-btn fw-semibold px-5 py-3 fs-6 supervisi-add-button"
@@ -678,7 +678,7 @@
         const endValue = endInput.val();
         const pickerOptions = {
             autoUpdateInput: false,
-            parentEl: '#supervisi-filter-menu'
+            parentEl: 'body'
         };
 
         if (startValue && endValue) {
