@@ -71,12 +71,6 @@ class GuruActivationController extends Controller
                 return ['status' => 'expired'];
             }
 
-            if ($activation->attempts >= GuruActivationCodeService::MAX_ATTEMPTS) {
-                $activation->delete();
-
-                return ['status' => 'locked'];
-            }
-
             $fingerprintMatches = hash_equals(
                 $activation->code_fingerprint,
                 $codes->fingerprint($providedCode)
@@ -87,16 +81,6 @@ class GuruActivationController extends Controller
             );
 
             if (! $hashMatches) {
-                $activation->attempts++;
-
-                if ($activation->attempts >= GuruActivationCodeService::MAX_ATTEMPTS) {
-                    $activation->delete();
-
-                    return ['status' => 'locked'];
-                }
-
-                $activation->save();
-
                 return ['status' => 'invalid'];
             }
 
@@ -110,7 +94,6 @@ class GuruActivationController extends Controller
         if ($result['status'] !== 'verified') {
             $message = match ($result['status']) {
                 'expired' => 'Kode aktivasi sudah kedaluwarsa. Silakan hubungi pihak sekolah untuk membuat kode baru.',
-                'locked' => 'Batas percobaan tercapai. Silakan hubungi pihak sekolah untuk membuat kode aktivasi baru.',
                 'admin' => 'Akun pejabat sekolah sudah aktif. Silakan masuk melalui halaman login.',
                 default => 'NIP atau kode aktivasi salah. Silakan masukkan kode aktivasi yang benar.',
             };

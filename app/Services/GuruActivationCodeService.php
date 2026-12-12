@@ -11,8 +11,6 @@ class GuruActivationCodeService
 {
     public const VALID_DAYS = 7;
 
-    public const MAX_ATTEMPTS = 5;
-
     private const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
     public function issue(Guru $guru, int $adminId): string
@@ -29,7 +27,6 @@ class GuruActivationCodeService
                 'generated_by' => $adminId,
                 'code_hash' => Hash::make($rawCode),
                 'code_fingerprint' => $fingerprint,
-                'attempts' => 0,
                 'expires_at' => now()->addDays(self::VALID_DAYS),
             ]
         );

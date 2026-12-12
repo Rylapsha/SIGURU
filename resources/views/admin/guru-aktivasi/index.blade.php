@@ -7,7 +7,7 @@
 <div class="container-fluid py-5">
     <section class="card dashboard-panel activation-guru-panel table-filter-panel">
         <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-3 table-filter-layer">
-            <h2 class="card-title m-0">Status Aktivasi Akun Guru</h2>
+            <h2 class="card-title m-0">Status Akun Guru</h2>
 
             <div class="activation-guru-toolbar">
                 @if ($jumlahBelumAktif > 0)
@@ -44,7 +44,7 @@
                             <select id="activation-guru-status" name="status" class="form-select form-select-solid mb-3">
                                 <option value="" @selected($status==='' )>Semua status</option>
                                 <option value="belum_aktif" @selected($status==='belum_aktif' )>Belum diaktivasi</option>
-                                <option value="aktif" @selected($status==='aktif' )>Sudah diaktivasi</option>
+                                <option value="aktif" @selected($status==='aktif' )>Guru</option>
                                 <option value="admin" @selected($status==='admin' )>Pejabat Sekolah</option>
                             </select>
 
@@ -92,7 +92,7 @@
                                 @if ($adminRole)
                                 <span class="badge badge-light-primary">{{ $adminRole }}</span>
                                 @elseif ($guru->is_active)
-                                <span class="badge badge-light-success">Sudah diaktivasi</span>
+                                <span class="badge badge-light-success">Guru</span>
                                 @else
                                 <span class="badge badge-light-warning">Belum diaktivasi</span>
                                 @endif
@@ -108,10 +108,10 @@
                                     @else
                                     Berlaku sampai {{ $guru->activation->expires_at->timezone('Asia/Jakarta')->format('d/m/Y H:i') }}
                                     @endif
-                                    &middot; Percobaan {{ $guru->activation->attempts }}/5
                                 </div>
                                 @elseif ($guru->is_active)
                                 <span class="badge badge-light-success">Sudah dibuat</span>
+
                                 @else
                                 <span class="badge badge-light-secondary">Belum dibuat</span>
                                 @endif
@@ -128,19 +128,26 @@
                                     </button>
                                 </form>
                                 @else
-                                <form method="POST" action="{{ route('admin.aktivasi-guru.export-one', $guru) }}">
-                                    @csrf
-                                    <button type="submit" class="btn btn-sm btn-light-primary">
-                                        <i class="bi bi-download me-1"></i>
-                                        @if ($guru->activation && $guru->activation->expires_at->isPast())
-                                        Reset Kode
-                                        @elseif ($guru->activation)
-                                        Buat Ulang Kode
-                                        @else
-                                        Buat Kode
-                                        @endif
+                                <div class="d-flex flex-column align-items-end gap-2">
+                                    @if ($guru->activation && ! $guru->activation->expires_at->isPast())
+                                    <button type="button" class="btn btn-sm btn-light-primary" disabled
+                                        aria-disabled="true" title="Kode aktivasi sudah dibuat">
+                                        <i class="bi bi-check2 me-1"></i>Buat Kode
                                     </button>
-                                </form>
+                                    @else
+                                    <form method="POST" action="{{ route('admin.aktivasi-guru.export-one', $guru) }}">
+                                        @csrf
+                                        <button type="submit" class="btn btn-sm btn-light-primary">
+                                            <i class="bi bi-download me-1"></i>
+                                            @if ($guru->activation && $guru->activation->expires_at->isPast())
+                                            Reset Kode
+                                            @else
+                                            Buat Kode
+                                            @endif
+                                        </button>
+                                    </form>
+                                    @endif
+                                </div>
                                 @endif
                             </td>
                         </tr>

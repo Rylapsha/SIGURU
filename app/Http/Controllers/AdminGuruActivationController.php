@@ -145,6 +145,10 @@ class AdminGuruActivationController extends Controller
         $access = app(AccessControlService::class);
 
         foreach (Admin::query()->get() as $admin) {
+            if (! $access->canLoginAdmin($admin)) {
+                continue;
+            }
+
             $guru = $admin->resolvedGuru();
             $roleLabel = $access->roleLabelForAdmin($admin);
 
@@ -172,7 +176,13 @@ class AdminGuruActivationController extends Controller
                 ->first();
         }
 
-        return $admin ? app(AccessControlService::class)->roleLabelForAdmin($admin) : null;
+        if (! $admin) {
+            return null;
+        }
+
+        $access = app(AccessControlService::class);
+
+        return $access->canLoginAdmin($admin) ? $access->roleLabelForAdmin($admin) : null;
     }
 
     private function export(

@@ -162,8 +162,9 @@ class GuruActivationTest extends TestCase
             ->assertSee($pendingWithoutCode->nama_lengkap)
             ->assertSee($pendingWithCode->nama_lengkap)
             ->assertSee('Guru Sudah Aktif')
+            ->assertSee('<span class="badge badge-light-success">Guru</span>', false)
             ->assertSee('Belum diaktivasi')
-            ->assertSee('Sudah diaktivasi')
+            ->assertDontSee('Sudah diaktivasi')
             ->assertSee('Belum dibuat')
             ->assertSee('Sudah dibuat');
     }
