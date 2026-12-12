@@ -9,7 +9,7 @@
 
     <title>@yield('title', 'Dashboard') - SIGURU</title>
 
-    <link rel="shortcut icon" href="{{ asset('asset/img/logos.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('asset/img/logo.png') }}">
 
     {{-- Font Metronic --}}
     <link rel="stylesheet"

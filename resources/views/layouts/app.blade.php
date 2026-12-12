@@ -16,6 +16,7 @@ License: For each use you must have a valid license purchased only from above li
 <head>
     <base href="">
     <title>@yield('title', 'SIGURU - Direktori Guru SMP Negeri 2 Purwakarta')</title>
+    <link rel="icon" type="image/png" href="{{ asset('asset/img/logo.png') }}">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="canonical" href="https://preview.keenthemes.com/metronic8" />
@@ -55,7 +56,7 @@ License: For each use you must have a valid license purchased only from above li
             flex-direction: column;
         }
 
-        #kt_body > .flex-root {
+        #kt_body>.flex-root {
             min-height: 100vh;
             min-height: 100dvh;
             width: 100%;
@@ -97,7 +98,7 @@ License: For each use you must have a valid license purchased only from above li
             padding-top: env(safe-area-inset-top);
         }
 
-        #kt_header > .container-fluid {
+        #kt_header>.container-fluid {
             min-height: 70px;
             padding-right: max(1.5rem, env(safe-area-inset-right));
             padding-left: max(1.5rem, env(safe-area-inset-left));
@@ -148,7 +149,7 @@ License: For each use you must have a valid license purchased only from above li
                 min-height: calc(64px + env(safe-area-inset-top));
             }
 
-            #kt_header > .container-fluid {
+            #kt_header>.container-fluid {
                 min-height: 64px;
                 padding-right: max(0.75rem, env(safe-area-inset-right));
                 padding-left: max(0.75rem, env(safe-area-inset-left));
@@ -172,11 +173,11 @@ License: For each use you must have a valid license purchased only from above li
                 font-size: clamp(0.875rem, 4vw, 1rem) !important;
             }
 
-            #kt_header .page-title h1 > .border-start {
+            #kt_header .page-title h1>.border-start {
                 display: none;
             }
 
-            #kt_header_toolbar > div {
+            #kt_header_toolbar>div {
                 margin-left: 0 !important;
             }
 
@@ -184,7 +185,7 @@ License: For each use you must have a valid license purchased only from above li
                 gap: 0.25rem;
             }
 
-            #kt_header_user_menu_toggle > [data-kt-menu-trigger] {
+            #kt_header_user_menu_toggle>[data-kt-menu-trigger] {
                 display: flex;
                 width: 44px;
                 min-width: 44px;
@@ -204,7 +205,7 @@ License: For each use you must have a valid license purchased only from above li
                 margin-left: 0 !important;
             }
 
-            #kt_page_content > .container-fluid {
+            #kt_page_content>.container-fluid {
                 padding-right: max(1rem, env(safe-area-inset-right)) !important;
                 padding-left: max(1rem, env(safe-area-inset-left)) !important;
             }
@@ -982,9 +983,8 @@ License: For each use you must have a valid license purchased only from above li
 
                     Swal.fire({
                         title: 'Yakin ingin logout?',
-                        text: isAdminLogout
-                            ? 'Kamu akan keluar dari sesi pengelola sekolah.'
-                            : 'Kamu akan keluar dari sesi saat ini.',
+                        text: isAdminLogout ?
+                            'Kamu akan keluar dari sesi pengelola sekolah.' : 'Kamu akan keluar dari sesi saat ini.',
                         icon: 'warning',
                         showCancelButton: true,
                         confirmButtonColor: '#d33',
@@ -1096,81 +1096,80 @@ License: For each use you must have a valid license purchased only from above li
         }
 
 
-/* Jarak menu sidebar guru */
-#kt_aside .menu {
-    padding-left: 10px;
-    padding-right: 10px;
-}
+        /* Jarak menu sidebar guru */
+        #kt_aside .menu {
+            padding-left: 10px;
+            padding-right: 10px;
+        }
 
-#kt_aside .menu-item > .menu-link {
-    border-radius: 8px !important;
-    padding-left: 12px;
-    padding-right: 12px;
-}
+        #kt_aside .menu-item>.menu-link {
+            border-radius: 8px !important;
+            padding-left: 12px;
+            padding-right: 12px;
+        }
 
-/* Menu aktif dan hover */
-#kt_aside .menu-item .menu-link.active,
-#kt_aside .menu-item .menu-link:hover,
-#kt_aside .menu-item.show > .menu-link,
-#kt_aside .menu-item.here > .menu-link {
-    border-radius: 8px !important;
-}
+        /* Menu aktif dan hover */
+        #kt_aside .menu-item .menu-link.active,
+        #kt_aside .menu-item .menu-link:hover,
+        #kt_aside .menu-item.show>.menu-link,
+        #kt_aside .menu-item.here>.menu-link {
+            border-radius: 8px !important;
+        }
 
-/* Sidebar Guru - Jarak dan tampilan menu */
-#kt_aside {
-    background-color: #ffffff !important;
-    border-right: 1px solid #CFDCEB;
-}
+        /* Sidebar Guru - Jarak dan tampilan menu */
+        #kt_aside {
+            background-color: #ffffff !important;
+            border-right: 1px solid #CFDCEB;
+        }
 
-#kt_aside.aside-light .aside-logo {
-    background-color: var(--siguru-primary) !important;
-    border-bottom: 1px solid var(--siguru-deep-blue);
-}
+        #kt_aside.aside-light .aside-logo {
+            background-color: var(--siguru-primary) !important;
+            border-bottom: 1px solid var(--siguru-deep-blue);
+        }
 
-#kt_aside .aside-logo .aside-toggle {
-    color: #fff !important;
-}
+        #kt_aside .aside-logo .aside-toggle {
+            color: #fff !important;
+        }
 
-#kt_aside .aside-logo .aside-toggle svg [fill]:not(.permanent):not(g) {
-    fill: #fff !important;
-}
+        #kt_aside .aside-logo .aside-toggle svg [fill]:not(.permanent):not(g) {
+            fill: #fff !important;
+        }
 
-/* Jarak kiri dan kanan seluruh menu */
-#kt_aside .menu {
-    padding-left: 10px;
-    padding-right: 10px;
-}
+        /* Jarak kiri dan kanan seluruh menu */
+        #kt_aside .menu {
+            padding-left: 10px;
+            padding-right: 10px;
+        }
 
-/* Jarak antar pilihan menu */
-#kt_aside .menu-item {
-    margin-bottom: 5px;
-}
+        /* Jarak antar pilihan menu */
+        #kt_aside .menu-item {
+            margin-bottom: 5px;
+        }
 
-/* Tampilan setiap pilihan */
-#kt_aside .menu-item > .menu-link {
-    min-height: 44px;
-    padding: 10px 12px !important;
-    border-radius: 8px !important;
-}
+        /* Tampilan setiap pilihan */
+        #kt_aside .menu-item>.menu-link {
+            min-height: 44px;
+            padding: 10px 12px !important;
+            border-radius: 8px !important;
+        }
 
-/* Menu aktif */
-#kt_aside .menu-item .menu-link.active {
-    background-color: var(--siguru-primary-soft) !important;
-    border-radius: 8px !important;
-}
+        /* Menu aktif */
+        #kt_aside .menu-item .menu-link.active {
+            background-color: var(--siguru-primary-soft) !important;
+            border-radius: 8px !important;
+        }
 
-/* Menu saat diarahkan */
-#kt_aside .menu-item .menu-link:hover {
-    background-color: var(--siguru-primary-soft) !important;
-    border-radius: 8px !important;
-}
+        /* Menu saat diarahkan */
+        #kt_aside .menu-item .menu-link:hover {
+            background-color: var(--siguru-primary-soft) !important;
+            border-radius: 8px !important;
+        }
 
-/* Jarak pembatas antarkelompok menu */
-#kt_aside .separator {
-    margin-top: 12px !important;
-    margin-bottom: 12px !important;
-}
-
+        /* Jarak pembatas antarkelompok menu */
+        #kt_aside .separator {
+            margin-top: 12px !important;
+            margin-bottom: 12px !important;
+        }
     </style>
 </body>
 <!--end::Body-->
