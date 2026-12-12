@@ -27,10 +27,10 @@
                             <tr>
                                 <td>
                                     @if($guruIdentity)
-                                    <span class="fw-semibold">{{ $guruIdentity->nama_lengkap }}</span>
+                                    <span class="fw-semibold">{{ $guruIdentity->nama_tanpa_gelar }}</span>
                                     <div class="text-muted fs-7">NIP {{ $guruIdentity->nip }}</div>
                                     @else
-                                    <span class="fw-semibold">{{ $admin->nama_lengkap }}</span>
+                                    <span class="fw-semibold">{{ $admin->nama_lengkap ? $admin->nama_tanpa_gelar : $admin->username }}</span>
                                     <div class="text-muted fs-7">NIP {{ $admin->nip }}</div>
                                     @endif
                                 </td>
@@ -43,14 +43,11 @@
                                 </td>
                                 <td class="text-end">
                                     @if($isActivePrincipal && app(\App\Services\AccessControlService::class)->allows('admin.positions.remove_principal'))
-                                    <div class="d-inline-flex gap-2">
                                     <form method="POST" action="{{ route('admin.governance.accounts.remove-principal-position', $admin) }}" class="d-inline" onsubmit="return confirm('Hapus jabatan Kepala Sekolah dari guru ini? Akun Gurunya tetap aktif.');">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-light-danger">Hapus Jabatan</button>
+                                        <button type="submit" class="btn btn-sm btn-light-danger">Hapus</button>
                                     </form>
-                                    <button type="button" class="btn btn-sm btn-light-danger" disabled aria-disabled="true" title="Wakasek tidak dapat menghapus seluruh akun pengelola.">Hapus</button>
-                                    </div>
                                     @elseif(app(\App\Services\AccessControlService::class)->allows('admin.users.manage'))
                                     @if($isActivePrincipal)
                                     <button type="button" class="btn btn-sm btn-light-danger" disabled title="Tetapkan Kepala Sekolah pengganti terlebih dahulu">Hapus</button>
@@ -93,7 +90,7 @@
                         <option value="">Pilih guru</option>
                         @foreach($availableGurus as $guru)
                         <option value="{{ $guru->id }}" @selected((string) old('guru_id')===(string) $guru->id)>
-                            {{ $guru->nama_lengkap }} — {{ $guru->nip }}
+                            {{ $guru->nama_tanpa_gelar }} — {{ $guru->nip }}
                         </option>
                         @endforeach
                     </select>

@@ -61,8 +61,7 @@
 
                 </div>
 
-                <div class="d-flex justify-content-end gap-2">
-                    <a href="{{ route('admin.profil') }}" class="btn btn-light">Batal</a>
+                <div class="d-flex justify-content-end">
                     <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
                 </div>
             </form>

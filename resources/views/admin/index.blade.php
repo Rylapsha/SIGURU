@@ -55,7 +55,7 @@ $jumlahJadwalMendatang = isset($jadwalMendatang)
 
                     Selamat Datang
                     <span class="fw-bolder">
-                        {{ session('admin_display_name', 'Pengelola Sekolah') }}
+                        {{ \App\Support\DisplayName::withoutTitles(session('admin_display_name'), 'Pengelola Sekolah') }}
                     </span>
 
                 </h2>

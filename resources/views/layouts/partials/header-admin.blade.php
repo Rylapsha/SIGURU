@@ -123,7 +123,7 @@ $headerNotificationGuru = \App\Models\Admin::find(session('admin_id'))?->resolve
                             <div class="menu-content d-flex flex-column px-5 py-3">
 
                                 <span class="fw-bolder fs-5">
-                                    {{ session('admin_display_name', 'Pengelola Sekolah') }}
+                                    {{ \App\Support\DisplayName::withoutTitles(session('admin_display_name'), 'Pengelola Sekolah') }}
                                 </span>
 
                                 <span class="text-muted fs-7 mt-1">

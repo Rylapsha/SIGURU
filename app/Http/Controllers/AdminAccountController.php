@@ -116,10 +116,11 @@ class AdminAccountController extends Controller
                 $positions->end($assignment, $actor, 'Jabatan dicabut melalui menu Akun Pengelola.');
             }
 
-            // Pencabutan jabatan/role pengelola tidak mengubah gurus.is_active.
-            if ($admin->guru_id) {
+            $guru = $this->activateLinkedGuru($admin);
+
+            if ($guru) {
                 $activeRoles = UserAssignment::query()
-                    ->where('guru_id', $admin->guru_id)
+                    ->where('guru_id', $guru->id)
                     ->whereNull('revoked_at')->whereNull('cancelled_at')
                     ->where('granted_at', '<=', now())->lockForUpdate()->get();
 
@@ -132,7 +133,7 @@ class AdminAccountController extends Controller
         });
 
         return redirect()->route('admin.governance.accounts.index')
-            ->with('success', 'Akses pengelola berhasil dicabut. Status aktif akun Guru tidak berubah.');
+            ->with('success', 'Akses pengelola berhasil dicabut. Akun guru dapat digunakan kembali sebagai guru.');
     }
 
     public function removePrincipalPosition(Admin $admin, PositionGovernanceService $positions)
@@ -167,10 +168,22 @@ class AdminAccountController extends Controller
                     'Jabatan Kepala Sekolah dicabut melalui menu Akun Pengelola oleh Wakasek Kurikulum.'
                 );
             }
+
+            $hasActiveManagementPosition = PositionAssignment::query()
+                ->where('admin_id', $admin->id)
+                ->whereNull('cancelled_at')
+                ->where('starts_at', '<=', now())
+                ->where(fn ($query) => $query->whereNull('ends_at')->orWhere('ends_at', '>', now()))
+                ->whereHas('position', fn ($query) => $query->whereIn('slug', ['kepala_sekolah', 'wakil_kurikulum']))
+                ->exists();
+
+            if (! $hasActiveManagementPosition) {
+                $this->activateLinkedGuru($admin);
+            }
         });
 
         return redirect()->route('admin.governance.accounts.index')
-            ->with('success', 'Jabatan Kepala Sekolah berhasil dihapus. Status aktif akun Guru tidak berubah.');
+            ->with('success', 'Jabatan Kepala Sekolah berhasil dihapus. Akun guru dapat digunakan kembali sebagai guru.');
     }
 
     private function setPosition(
@@ -209,5 +222,22 @@ class AdminAccountController extends Controller
             'wakil_kurikulum' => 'Wakasek Kurikulum',
             default => 'pengelola',
         };
+    }
+
+    private function activateLinkedGuru(Admin $admin): ?Guru
+    {
+        $linkedGuru = $admin->resolvedGuru();
+
+        if (! $linkedGuru) {
+            return null;
+        }
+
+        $guru = Guru::query()->whereKey($linkedGuru->id)->lockForUpdate()->first();
+
+        if ($guru && ! $guru->is_active) {
+            $guru->forceFill(['is_active' => true])->save();
+        }
+
+        return $guru;
     }
 }

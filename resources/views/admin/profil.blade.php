@@ -22,7 +22,7 @@
                                 <div class="symbol-label fs-1 fw-bold bg-light-primary text-primary"
                                     id="adminProfilePreview"
                                     style="width: 150px; height: 150px;">
-                                    {{ strtoupper(substr($admin->nama_lengkap ?: $admin->username, 0, 1)) }}
+                                    {{ strtoupper(substr($admin->nama_lengkap ? $admin->nama_tanpa_gelar : $admin->username, 0, 1)) }}
                                 </div>
                                 @endif
                             </div>

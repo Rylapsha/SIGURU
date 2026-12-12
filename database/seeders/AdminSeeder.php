@@ -6,8 +6,9 @@ use App\Models\Admin;
 use App\Models\Position;
 use App\Models\PositionAssignment;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class AdminSeeder extends Seeder
 {
@@ -17,18 +18,16 @@ class AdminSeeder extends Seeder
             [
                 'username' => '196801261990032005',
                 'legacy_username' => 'admin',
-                'nama_lengkap' => 'Hj. ARLYDA SHOUNARA, S.Pd., M.Pd.',
+                'nama_lengkap' => 'ARLYDA SHOUNARA',
                 'nip' => '196801261990032005',
                 'role' => 'kepala_sekolah',
-                'initial_password' => 'kepalasekolah123',
             ],
             [
                 'username' => '198504162024212019',
                 'legacy_username' => 'kurikulum',
-                'nama_lengkap' => 'RAHMI NUR SALAMAH, S.Pd.Fis.',
+                'nama_lengkap' => 'RAHMI NUR SALAMAH',
                 'nip' => '198504162024212019',
                 'role' => 'wakil_kurikulum',
-                'initial_password' => 'kurikulum123',
             ],
         ];
 
@@ -42,7 +41,7 @@ class AdminSeeder extends Seeder
                 'role' => $account['role'],
                 'nama_lengkap' => $account['nama_lengkap'],
                 'nip' => $account['nip'],
-                'password' => $existing?->password ?? Hash::make($account['initial_password']),
+                'password' => $existing?->password ?? Hash::make(Str::random(64)),
             ];
 
             $admin = Admin::updateOrCreate(
@@ -71,7 +70,7 @@ class AdminSeeder extends Seeder
                 ->where('position_id', $position->id)
                 ->whereNull('cancelled_at')
                 ->where('starts_at', '<=', now())
-                ->where(fn ($query) => $query->whereNull('ends_at')->orWhere('ends_at', '>', now()))
+                ->where(fn($query) => $query->whereNull('ends_at')->orWhere('ends_at', '>', now()))
                 ->exists();
 
             if (! $occupied) {

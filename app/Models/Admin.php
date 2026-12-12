@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Services\AccessControlService;
+use App\Support\DisplayName;
 
 class Admin extends Model
 {
@@ -91,15 +92,6 @@ class Admin extends Model
 
     public function getNamaTanpaGelarAttribute(): string
     {
-        $nama = trim((string) $this->nama_lengkap);
-
-        if ($nama === '') {
-            return $this->role_label;
-        }
-
-        $nama = preg_split('/\s*[,;]\s*/u', $nama, 2)[0] ?? $nama;
-        $nama = preg_replace('/^(?:(?:Hj|H|Drs|Dra|Dr|Prof|Ir)\.?\s+)/iu', '', $nama) ?? $nama;
-
-        return trim($nama) !== '' ? trim($nama) : $this->role_label;
+        return DisplayName::withoutTitles($this->nama_lengkap, $this->role_label);
     }
 }
